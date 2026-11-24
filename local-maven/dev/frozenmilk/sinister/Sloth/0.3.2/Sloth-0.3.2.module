@@ -1,0 +1,110 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "dev.frozenmilk.sinister",
+    "module": "Sloth",
+    "version": "0.3.2",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.1.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "dev.frozenmilk",
+          "module": "Sinister",
+          "version": {
+            "requires": "2.3.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.10"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "Sloth-0.3.2.aar",
+          "url": "Sloth-0.3.2.aar",
+          "size": 171815,
+          "sha512": "89cdcabe293434ee8dbf6baf01276e0923c202c143b5023fc7c5ff5ef8d60ba7491b36c98781c1c02d240fa563796e17c6f746d9587e00b3ed3cfea3176aa7be",
+          "sha256": "47a89988ac2fb0a87388b048c1c5577584bd21c3e64b5b09bbfc62376c64c7ba",
+          "sha1": "40b084089e2bc5e8b961de7bc30af9e8e203abde",
+          "md5": "f713fe3ae1574ee85029e755e093335b"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "dev.frozenmilk",
+          "module": "Sinister",
+          "version": {
+            "requires": "2.3.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.10"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "Sloth-0.3.2.aar",
+          "url": "Sloth-0.3.2.aar",
+          "size": 171815,
+          "sha512": "89cdcabe293434ee8dbf6baf01276e0923c202c143b5023fc7c5ff5ef8d60ba7491b36c98781c1c02d240fa563796e17c6f746d9587e00b3ed3cfea3176aa7be",
+          "sha256": "47a89988ac2fb0a87388b048c1c5577584bd21c3e64b5b09bbfc62376c64c7ba",
+          "sha1": "40b084089e2bc5e8b961de7bc30af9e8e203abde",
+          "md5": "f713fe3ae1574ee85029e755e093335b"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "Sloth-0.3.2-sources.jar",
+          "url": "Sloth-0.3.2-sources.jar",
+          "size": 40830,
+          "sha512": "6a2337ae2c85de2634b2788cc96390145bdc47787b8bc1c22da1972aec2603d03bffb1c17e05c66682358b2888f8e02df38a28891b31d2f1ee828e8bf02874f4",
+          "sha256": "645c5f521c7cc0006e2a69a591a48cbbce8236f2e241768dcf0206fcc56b66ec",
+          "sha1": "b1d02c952d5be9abe8e13ef6469994936453d995",
+          "md5": "02b251c975f902906b86158433715cc7"
+        }
+      ]
+    }
+  ]
+}

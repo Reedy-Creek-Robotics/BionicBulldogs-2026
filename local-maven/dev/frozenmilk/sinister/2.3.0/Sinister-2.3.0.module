@@ -1,0 +1,125 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "dev.frozenmilk",
+    "module": "Sinister",
+    "version": "2.3.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.1.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 8,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "dev.frozenmilk.dairy",
+          "module": "Util",
+          "version": {
+            "requires": "1.2.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.10"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "Sinister-2.3.0.jar",
+          "url": "Sinister-2.3.0.jar",
+          "size": 62038,
+          "sha512": "cfb5cca33c015d8c6078be4e0420784f0d58935e78a731a327bb3e3122ec79f30ed678271a57eae16a0676ad809486343c5ecbc349c8d08a815b1ee5da3cc033",
+          "sha256": "74e080c566331a472fe508ad9f9822eb0cb7cae9541d26617f08c05197d1af26",
+          "sha1": "d4e152863f88973bfdfbf1de1a3f7ac9feada7b5",
+          "md5": "dd04db423428ff26bfa29ef284616593"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 8,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "dev.frozenmilk.dairy",
+          "module": "Util",
+          "version": {
+            "requires": "1.2.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.10"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "Sinister-2.3.0.jar",
+          "url": "Sinister-2.3.0.jar",
+          "size": 62038,
+          "sha512": "cfb5cca33c015d8c6078be4e0420784f0d58935e78a731a327bb3e3122ec79f30ed678271a57eae16a0676ad809486343c5ecbc349c8d08a815b1ee5da3cc033",
+          "sha256": "74e080c566331a472fe508ad9f9822eb0cb7cae9541d26617f08c05197d1af26",
+          "sha1": "d4e152863f88973bfdfbf1de1a3f7ac9feada7b5",
+          "md5": "dd04db423428ff26bfa29ef284616593"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "Sinister-2.3.0-sources.jar",
+          "url": "Sinister-2.3.0-sources.jar",
+          "size": 20924,
+          "sha512": "b347819991b4f131d49906579ea55aca590e598770f3737502bd520f81b6a3f303e10223b77ed4a1bf42aa474e474ddd2a3b46c018130867bb8a97fb4130acb0",
+          "sha256": "404792c4cb9a3d1e0699d789e0a14d29b344dd565a53e9734262979102eb078d",
+          "sha1": "557c01d30b4a775bac11c7527974f3f3685cec90",
+          "md5": "24344af1516628c8330db63e5c4c48cf"
+        },
+        {
+          "name": "Sinister-2.3.0-sources.jar",
+          "url": "Sinister-2.3.0-sources.jar",
+          "size": 20924,
+          "sha512": "b347819991b4f131d49906579ea55aca590e598770f3737502bd520f81b6a3f303e10223b77ed4a1bf42aa474e474ddd2a3b46c018130867bb8a97fb4130acb0",
+          "sha256": "404792c4cb9a3d1e0699d789e0a14d29b344dd565a53e9734262979102eb078d",
+          "sha1": "557c01d30b4a775bac11c7527974f3f3685cec90",
+          "md5": "24344af1516628c8330db63e5c4c48cf"
+        }
+      ]
+    }
+  ]
+}
