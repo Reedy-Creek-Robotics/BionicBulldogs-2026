@@ -25,7 +25,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class NavHardware {
-
     public static final String FL = "front_left_motor", FR = "front_right_motor",
             BL = "back_left_motor", BR = "back_right_motor";
     public static final double GATE_OPEN = 0.0, GATE_CLOSED = 0.3;
@@ -81,7 +80,6 @@ public class NavHardware {
             m.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
             hubs.add(m);
         }
-
         fl = driveMotor(hw, FL);
         fr = driveMotor(hw, FR);
         bl = driveMotor(hw, BL);
@@ -210,7 +208,6 @@ public class NavHardware {
         s.llNew = true;
         s.llLatencyMs = r.getCaptureLatency() + r.getTargetingLatency() + r.getParseLatency();
         s.llStalenessMs = r.getStaleness();
-
         try {
             JSONArray a = new JSONObject(r.toString()).optJSONArray("PythonOut");
             if (a != null) {

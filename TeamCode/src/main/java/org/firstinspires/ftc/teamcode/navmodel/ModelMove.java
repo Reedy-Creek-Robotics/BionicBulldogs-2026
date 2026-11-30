@@ -365,8 +365,10 @@ public class ModelMove {
         ModelDrive.Status s = drive.status();
         if (holding) t.addData("Hold", Double.isNaN(hx) ? "no pose: braking" : String.format("(%.1f, %.1f) %.0f deg  %.1f s left, %d returns",
                 hx, hy, Math.toDegrees(hh), Math.max(0L, holdEndNs - System.nanoTime()) / 1e9, holdReturns));
+        String how = s != ModelDrive.Status.ARRIVED || !ModelDrive.DONE_OUTPUT ? ""
+                : drive.doneByModel() ? "  (model said done)" : "  (settled)";
         t.addData("Move", s == ModelDrive.Status.UNREACHABLE && refused != null ? "UNREACHABLE: " + refused
-                : String.format("%s  %.1f s", s, drive.elapsedS()));
+                : String.format("%s  %.1f s%s", s, drive.elapsedS(), how));
         if (s == ModelDrive.Status.IDLE) t.addData("Goal", "none");
         else t.addData(leg < legs ? "Via" : "Goal", "(%.1f, %.1f) %.0f deg%s", drive.goalX(), drive.goalY(),
                 Math.toDegrees(drive.goalHeading()), legs > 0 ? String.format("  (point %d of %d)", leg + 1, legs + 1) : "");
