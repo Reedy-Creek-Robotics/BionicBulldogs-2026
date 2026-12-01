@@ -19,6 +19,7 @@ public class ModelMove {
     public static final long SLOW_LOOP_NS = 100_000_000L;
     public static final int MAX_VIA = 8;
     public static final int MAX_AT = 24;
+    public static final int MAX_SEQ = 64;
     public static final double DEFAULT_VIA_RADIUS = 10.0;
     public static final double MIN_VIA_RADIUS = ModelDrive.POS_TOL;
     public static final double HOLD_POS_TOL = 3.0, HOLD_HEAD_TOL = 0.15;
@@ -26,6 +27,7 @@ public class ModelMove {
     private static final String[] NAMES = {NavHardware.FL, NavHardware.FR, NavHardware.BL, NavHardware.BR};
 
     public final ModelDrive drive;
+    public final StraightDrive straight;
     public final GoBildaPinpointDriver pinpoint;
     private final OpMode opMode;
     private final DcMotorEx[] motors = new DcMotorEx[4];
@@ -39,7 +41,7 @@ public class ModelMove {
     private double x, y, h, vx, vy, w, vbat = 12.0;
     private final double[] qx = new double[MAX_VIA], qy = new double[MAX_VIA], qr = new double[MAX_VIA], qh = new double[MAX_VIA];
     private int queued;
-    private String queueError;
+    private String queueError, viaError;
     private final double[] qaf = new double[MAX_AT], af = new double[MAX_AT];
     private final Runnable[] qar = new Runnable[MAX_AT], ar = new Runnable[MAX_AT];
     private final boolean[] aran = new boolean[MAX_AT];
@@ -52,6 +54,13 @@ public class ModelMove {
     private long holdEndNs;
     private double hx, hy, hh;
     private int holdReturns;
+    private boolean straightMove;
+    private final Runnable[] seqRun = new Runnable[MAX_SEQ];
+    private final BooleanSupplier[] seqWait = new BooleanSupplier[MAX_SEQ];
+    private final long[] seqMs = new long[MAX_SEQ];
+    private int seqHead, seqTail;
+    private boolean seqWaiting;
+    private long seqWaitEnd;
 
     public ModelMove(OpMode opMode, double startX, double startY, double startHeadingDeg) {
         this.opMode = opMode;
@@ -67,6 +76,7 @@ public class ModelMove {
         pinpoint = hw.get(GoBildaPinpointDriver.class, "pinpoint");
         NavHardware.configurePinpoint(pinpoint);
         drive = new ModelDrive(startX > ModelDrive.LINE_X);
+        straight = new StraightDrive();
         setPose(startX, startY, startHeadingDeg);
     }
 
@@ -84,15 +94,105 @@ public class ModelMove {
         return goTo(x, y) && waitForMove(eachLoop);
     }
 
+    public boolean forward(double inches) { return driveBy(inches, 0.0, 0.0); }
+
+    public boolean strafe(double inchesLeft) { return driveBy(0.0, inchesLeft, 0.0); }
+
+    public boolean turn(double degrees) { return driveBy(0.0, 0.0, degrees); }
+
+    public boolean driveBy(double forward, double left, double turnDeg) {
+        return driveBy(forward, left, turnDeg, StraightDrive.DEFAULT_POWER, null);
+    }
+
+    public boolean driveBy(double forward, double left, double turnDeg, double power) {
+        return driveBy(forward, left, turnDeg, power, null);
+    }
+
+    public boolean driveBy(double forward, double left, double turnDeg, double power, Runnable eachLoop) {
+        linear();
+        return goBy(forward, left, turnDeg, power) && waitForMove(eachLoop);
+    }
+
+    public boolean goBy(double forward, double left, double turnDeg) {
+        return goBy(forward, left, turnDeg, StraightDrive.DEFAULT_POWER);
+    }
+
+    public boolean goBy(double forward, double left, double turnDeg, double power) {
+        holding = false;
+        boolean was = isBusy();
+        String err = queueError;
+        queued = 0;
+        queueError = viaError = null;
+        legs = leg = 0;
+        dropActions();
+        acts = err == null ? queuedActs : 0;
+        for (int i = 0; i < acts; i++) {
+            af[i] = qaf[i];
+            ar[i] = qar[i];
+            aran[i] = false;
+        }
+        queuedActs = 0;
+        if (drive.busy()) drive.stop();
+        straightMove = true;
+        readPose();
+        if (err == null && !poseOk) err = "no pose: Pinpoint not ready";
+        boolean ok = err == null
+                ? straight.start(x, y, h, forward, left, Math.toRadians(turnDeg), Math.min(power, drive.maxPower()))
+                : straight.refuse(err);
+        return started(was, ok, ok ? null : straight.whyRefused());
+    }
+
+    public boolean waitUntil(BooleanSupplier done, long timeoutMs) { return waitUntil(done, timeoutMs, null); }
+
+    public boolean waitUntil(BooleanSupplier done, long timeoutMs, Runnable eachLoop) {
+        LinearOpMode op = linear();
+        long end = System.nanoTime() + Math.max(0L, timeoutMs) * 1_000_000L;
+        while (op.opModeIsActive() && !done.getAsBoolean() && System.nanoTime() - end < 0) {
+            update();
+            if (eachLoop != null) eachLoop.run();
+            op.idle();
+        }
+        return done.getAsBoolean();
+    }
+
+    public ModelMove then(Runnable action) {
+        if (seqTail >= MAX_SEQ) action.run();
+        else {
+            seqRun[seqTail] = action;
+            seqWait[seqTail++] = null;
+        }
+        return this;
+    }
+
+    public ModelMove thenWait(BooleanSupplier done, long timeoutMs) {
+        if (seqTail < MAX_SEQ) {
+            seqRun[seqTail] = null;
+            seqMs[seqTail] = Math.max(0L, timeoutMs);
+            seqWait[seqTail++] = done;
+        }
+        return this;
+    }
+
+    public boolean sequenceBusy() { return seqHead < seqTail; }
+
+    public void clearSequence() {
+        for (int i = 0; i < MAX_SEQ; i++) {
+            seqRun[i] = null;
+            seqWait[i] = null;
+        }
+        seqHead = seqTail = 0;
+        seqWaiting = false;
+    }
+
     public ModelMove via(double x, double y) { return via(x, y, DEFAULT_VIA_RADIUS); }
 
     public ModelMove via(double x, double y, double radius) { return via(x, y, radius, Double.NaN); }
 
     public ModelMove via(double x, double y, double radius, double headingDeg) {
-        if (queueError != null) return this;
-        if (queued >= MAX_VIA) queueError = "more than " + MAX_VIA + " intermediate points";
+        if (viaError != null) return this;
+        if (queued >= MAX_VIA) viaError = "more than " + MAX_VIA + " intermediate points";
         else if (!(Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(radius)))
-            queueError = "intermediate point " + (queued + 1) + ": not a number";
+            viaError = "intermediate point " + (queued + 1) + ": not a number";
         else {
             qx[queued] = x;
             qy[queued] = y;
@@ -125,13 +225,16 @@ public class ModelMove {
     public void hold(long ms) {
         legs = leg = 0;
         queued = 0;
-        queueError = null;
+        queueError = viaError = null;
         dropActions();
         queuedActs = 0;
         if (drive.busy()) drive.stop();
+        if (straight.busy()) straight.stop();
         readPose();
-        ModelDrive.Status s = drive.status();
-        double gx = drive.goalX(), gy = drive.goalY(), gh = drive.goalHeading();
+        ModelDrive.Status s = status();
+        double gx = straightMove ? straight.targetX() : drive.goalX(), gy = straightMove ? straight.targetY() : drive.goalY();
+        double gh = straightMove ? straight.targetHeading() : drive.goalHeading();
+        straightMove = false;
         if (!poseOk) hx = hy = hh = Double.NaN;
         else if (s != ModelDrive.Status.IDLE && s != ModelDrive.Status.UNREACHABLE && !Double.isNaN(gh) && !off(gx, gy, gh)) {
             hx = gx;
@@ -160,11 +263,13 @@ public class ModelMove {
 
     private boolean begin(double x, double y, double heading, boolean keep) {
         holding = false;
-        boolean was = drive.busy();
+        boolean was = isBusy();
+        if (straight.busy()) straight.stop();
+        straightMove = false;
         int n = queued;
-        String err = queueError;
+        String err = queueError != null ? queueError : viaError;
         queued = 0;
-        queueError = null;
+        queueError = viaError = null;
         legs = leg = 0;
         dropActions();
         acts = err == null ? queuedActs : 0;
@@ -225,6 +330,7 @@ public class ModelMove {
 
     public boolean update() {
         long now = System.nanoTime();
+        if (seqHead < seqTail) runSequence(now);
         if (nextTickNs != 0 && now < nextTickNs) return running();
         boolean slow = lastTickNs != 0 && now - lastTickNs > SLOW_LOOP_NS;
         long dt = ModelDrive.CONTROL_DT_NS;
@@ -256,6 +362,7 @@ public class ModelMove {
                 holdReturns++;
             }
         }
+        if (straight.busy()) return updateStraight(slow);
         if (!drive.busy()) {
             brake();
             return false;
@@ -284,9 +391,30 @@ public class ModelMove {
         return true;
     }
 
+    private boolean updateStraight(boolean slow) {
+        if (slow) slowLoops++;
+        if (slow || (enable != null && !enable.getAsBoolean())) {
+            straight.pause();
+            brake();
+            return true;
+        }
+        if (acts > 0 && poseOk) runActions(progress = straight.progress(x, y));
+        double nan = Double.NaN;
+        double[] c = poseOk ? straight.update(x, y, h, vx, vy, w) : straight.update(nan, nan, nan, nan, nan, nan);
+        if (!straight.busy()) {
+            brake();
+            runActions(Double.POSITIVE_INFINITY);
+            return false;
+        }
+        ModelDrive.wheelPowers(c, vbat, wheels);
+        for (int i = 0; i < 4; i++) motors[i].setPower(wheels[i]);
+        powered = true;
+        return true;
+    }
+
     public boolean waitForMove(Runnable eachLoop) {
         runToEnd(eachLoop);
-        return drive.atGoal();
+        return atGoal();
     }
 
     private void runToEnd(Runnable eachLoop) {
@@ -306,6 +434,7 @@ public class ModelMove {
     public void stop() {
         holding = false;
         drive.stop();
+        straight.stop();
         legs = leg = 0;
         dropActions();
         powered = true;
@@ -314,12 +443,16 @@ public class ModelMove {
 
     public void setEnable(BooleanSupplier enable) { this.enable = enable; }
 
-    public void setTimeout(double seconds) { drive.setTimeout(seconds); }
+    public void setTimeout(double seconds) {
+        drive.setTimeout(seconds);
+        straight.setTimeout(seconds);
+    }
 
     public void setMaxPower(double power) { drive.setMaxPower(power); }
 
     public void setBlueAlliance(boolean blue) {
         drive.setBlueAlliance(blue);
+        if (straight.busy()) straight.stop();
         holding = false;
         legs = leg = 0;
         brake();
@@ -330,15 +463,17 @@ public class ModelMove {
         readPose();
     }
 
-    public boolean isBusy() { return drive.busy(); }
+    public boolean isBusy() { return drive.busy() || straight.busy(); }
+
+    public boolean isStraightMove() { return straightMove; }
 
     public boolean isHolding() { return holding; }
 
     public int holdReturns() { return holdReturns; }
 
-    public boolean atGoal() { return drive.atGoal(); }
+    public boolean atGoal() { return straightMove ? straight.atGoal() : drive.atGoal(); }
 
-    public ModelDrive.Status status() { return drive.status(); }
+    public ModelDrive.Status status() { return straightMove ? straight.status() : drive.status(); }
 
     public int viaCount() { return legs; }
 
@@ -362,6 +497,10 @@ public class ModelMove {
 
     public void addTelemetry() {
         Telemetry t = opMode.telemetry;
+        if (straightMove) {
+            addStraightTelemetry(t);
+            return;
+        }
         ModelDrive.Status s = drive.status();
         if (holding) t.addData("Hold", Double.isNaN(hx) ? "no pose: braking" : String.format("(%.1f, %.1f) %.0f deg  %.1f s left, %d returns",
                 hx, hy, Math.toDegrees(hh), Math.max(0L, holdEndNs - System.nanoTime()) / 1e9, holdReturns));
@@ -377,12 +516,45 @@ public class ModelMove {
         t.addData("Alliance / battery / slow loops", "%s / %.2f V / %d", drive.isBlue() ? "BLUE" : "RED", vbat, slowLoops);
     }
 
+    private void addStraightTelemetry(Telemetry t) {
+        ModelDrive.Status s = straight.status();
+        t.addData("Straight", s == ModelDrive.Status.UNREACHABLE && refused != null ? "UNREACHABLE: " + refused
+                : String.format("%s  %.1f s  power %.2f", s, straight.elapsedS(), straight.power()));
+        if (s != ModelDrive.Status.UNREACHABLE)
+            t.addData("Target", "(%.1f, %.1f) %.0f deg", straight.targetX(), straight.targetY(), Math.toDegrees(straight.targetHeading()));
+        t.addData("Pose", "(%.1f, %.1f) %.0f deg%s", x, y, Math.toDegrees(h), poseOk ? "" : "  PINPOINT NOT READY");
+        t.addData("To go", "%.1f in, %.1f deg", straight.distanceToGoal(), Math.toDegrees(straight.turnLeft()));
+        t.addData("Alliance / battery / slow loops", "%s / %.2f V / %d", drive.isBlue() ? "BLUE" : "RED", vbat, slowLoops);
+    }
+
     private double measureProgress() {
         double rest = Math.hypot(lx[leg] - x, ly[leg] - y);
         for (int i = leg; i < legs; i++) rest += Math.hypot(lx[i + 1] - lx[i], ly[i + 1] - ly[i]);
         if (Double.isNaN(pathLen)) pathLen = rest;
         progress = pathLen > 1e-6 ? 1.0 - rest / pathLen : 1.0;
         return progress;
+    }
+
+    private void runSequence(long now) {
+        while (seqHead < seqTail) {
+            int i = seqHead;
+            if (seqWait[i] == null) {
+                Runnable r = seqRun[i];
+                seqRun[i] = null;
+                seqHead++;
+                r.run();
+                continue;
+            }
+            if (!seqWaiting) {
+                seqWaiting = true;
+                seqWaitEnd = now + seqMs[i] * 1_000_000L;
+            }
+            if (!seqWait[i].getAsBoolean() && now - seqWaitEnd < 0) break;
+            seqWait[i] = null;
+            seqWaiting = false;
+            seqHead++;
+        }
+        if (seqHead >= seqTail) seqHead = seqTail = 0;
     }
 
     private void runActions(double p) {
@@ -400,7 +572,7 @@ public class ModelMove {
         progress = Double.NaN;
     }
 
-    private boolean running() { return holding || drive.busy(); }
+    private boolean running() { return holding || isBusy(); }
 
     private boolean off(double px, double py, double ph) {
         if (!poseOk) return false;

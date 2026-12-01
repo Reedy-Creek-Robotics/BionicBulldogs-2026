@@ -54,8 +54,27 @@ public final class ModelMoveCommands {
         });
     }
 
+    public static CommandBuilder driveBy(ModelMove move, double forward, double left, double turnDeg, MoveExtra... extras) {
+        return driveBy(move, forward, left, turnDeg, StraightDrive.DEFAULT_POWER, extras);
+    }
+
+    public static CommandBuilder driveBy(ModelMove move, double forward, double left, double turnDeg, double power,
+                                         MoveExtra... extras) {
+        return command(move, () -> {
+            queue(move, extras);
+            move.goBy(forward, left, turnDeg, power);
+        });
+    }
+
     public static CommandBuilder sleepAndHold(ModelMove move, long ms) {
         return command(move, () -> move.hold(ms), () -> !move.isHolding());
+    }
+
+    public static CommandBuilder waitUntil(BooleanSupplier done, long timeoutMs) {
+        long[] end = new long[1];
+        return new CommandBuilder()
+                .setStart(() -> end[0] = System.nanoTime() + Math.max(0L, timeoutMs) * 1_000_000L)
+                .setDone(() -> done.getAsBoolean() || System.nanoTime() - end[0] >= 0);
     }
 
     public static CommandBuilder instant(Runnable action) {
