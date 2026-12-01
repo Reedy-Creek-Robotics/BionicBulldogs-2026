@@ -1,6 +1,6 @@
 
 
-package org.firstinspires.ftc.teamcode.opmodes.Autos.SoloAutos;
+package org.firstinspires.ftc.teamcode.opmodes.Autos.BizarreSolos;
 
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
