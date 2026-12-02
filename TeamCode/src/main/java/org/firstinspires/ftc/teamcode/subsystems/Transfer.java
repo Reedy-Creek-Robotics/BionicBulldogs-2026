@@ -1,0 +1,44 @@
+package org.firstinspires.ftc.teamcode.subsystems;
+
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+
+public class Transfer {
+
+    public enum TransferStates{
+        INTAKE,
+        OUTTAKE,
+        STOP
+    }
+
+    TransferStates currentState;
+    public DcMotorEx transferMotor;
+    public void init(HardwareMap hardwareMap){
+        transferMotor = hardwareMap.get(DcMotorEx.class, "transferMotor");
+        transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        transferMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        transferMotor.setPower(0.0);
+        currentState = TransferStates.STOP;
+    }
+
+    public void setModeIn(){
+        transferMotor.setPower(1);
+        currentState = TransferStates.INTAKE;
+    }
+
+    public void setModeOut(){
+        transferMotor.setPower(-1);
+        currentState = TransferStates.OUTTAKE;
+    }
+
+    public void setModeStop(){
+        transferMotor.setPower(0);
+        currentState = TransferStates.STOP;
+    }
+
+    public TransferStates getState(){
+        return currentState;
+    }
+}

@@ -14,6 +14,7 @@ public class Shooter {
         shooterDriveMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooterDriveMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         shooterDriveMotor.setVelocity(0.0);
+        // shooterDriveMotor.setPIDFCoefficients();
     }
     public void setVel(double requestedPower){
         shooterDriveMotor.setVelocity(requestedPower);

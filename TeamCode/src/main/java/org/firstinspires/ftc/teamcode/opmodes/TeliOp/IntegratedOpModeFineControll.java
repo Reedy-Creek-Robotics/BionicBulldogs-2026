@@ -8,6 +8,8 @@ import org.firstinspires.ftc.teamcode.subsystems.FlowerRobber;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterGate;
+import org.firstinspires.ftc.teamcode.subsystems.Transfer;
+import org.firstinspires.ftc.teamcode.systems.BallDragging;
 
 @TeleOp(name = "IntegratedOpModeFineControll")
 
@@ -20,6 +22,8 @@ public class IntegratedOpModeFineControll extends OpMode {
     public FlowerRobber flowerRobber;
     public double blackboardHeading;
     public boolean flowerStart;
+    public Transfer transfer;
+    public BallDragging ballDragging;
 
     //public DcMotor turretMotor;
 
@@ -48,6 +52,12 @@ public class IntegratedOpModeFineControll extends OpMode {
 
         flowerRobber = new FlowerRobber();
 
+        transfer = new Transfer();
+        transfer.init(hardwareMap);
+
+        ballDragging = new BallDragging();
+        ballDragging.init(intake, transfer);
+
         flowerStart = true;
 
         //telemetry.addData("blackboardHeading: ", blackboardHeading);
@@ -75,9 +85,12 @@ public class IntegratedOpModeFineControll extends OpMode {
         //intake
         if(gamepad1.rightBumperWasPressed()){
             intake.ToggleForward();
+            if (transfer.getState() != Transfer.TransferStates.INTAKE) {
+                transfer.setModeStop();
+            }
         }
         if(gamepad1.leftBumperWasPressed() ){
-            intake.ToggleBackward();
+            ballDragging.fullIntakeOutToggle();
         }
 
         //shooter
@@ -101,9 +114,10 @@ public class IntegratedOpModeFineControll extends OpMode {
 
         // Gate
         if(gamepad1.crossWasPressed()){
+            ballDragging.fullIntakeIn();
             shooterGate.open();
         }
-        shooterGate.updateLoop();
+        shooterGate.updateLoop(transfer);
 
         if(gamepad1.optionsWasPressed()){
             drivetrain.resetPinpoint();
