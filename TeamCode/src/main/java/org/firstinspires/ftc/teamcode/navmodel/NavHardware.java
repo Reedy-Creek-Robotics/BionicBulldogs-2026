@@ -126,7 +126,7 @@ public class NavHardware {
     }
 
     public static void configurePinpoint(GoBildaPinpointDriver pinpoint) {
-        pinpoint.setOffsets(3.3483159823680486, -5.152386642816499, DistanceUnit.INCH);
+        pinpoint.setOffsets(2.3, -4.9, DistanceUnit.INCH);
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED,
                 GoBildaPinpointDriver.EncoderDirection.REVERSED);
