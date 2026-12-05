@@ -35,7 +35,6 @@ public class Shooter {
     }
     public void incrimentF(double add) {
         F = F + add;
-        // shooterDriveMotor.setPIDFCoefficients();
     }
     public void setVel(double requestedPower){
         shooterDriveMotor.setVelocity(requestedPower);
