@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.TeliOp;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -9,8 +10,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterGate;
 
-@TeleOp(name = "IntegratedOpMode")
-
+//@TeleOp(name = "IntegratedOpMode")
+@Disabled
 public class IntegratedOpMode extends OpMode {
     Drivetrain drivetrain;
     Intake intake;
