@@ -41,10 +41,12 @@ public class ShooterAndIntake extends OpMode {
 
     public void loop() {
         if (gamepad1.dpadUpWasPressed()) {
-            shooter.setVel(shooterV + 20);
+            shooterV = shooterV + 20;
+            shooter.setVel(shooterV);
         }
         if (gamepad1.dpadDownWasPressed()) {
-            shooter.setVel(shooterV - 20);
+            shooterV = shooterV - 20;
+            shooter.setVel(shooterV);
         }
         if (gamepad1.dpadLeftWasPressed()) {
             incriment = incriment - 0.01;

@@ -47,7 +47,7 @@ public class Transfer {
             setModeStop();
         }
         else{
-            setModeOut();
+            setModeIn();
         }
     }
 
@@ -56,7 +56,7 @@ public class Transfer {
             setModeStop();
         }
         else{
-            setModeIn();
+            setModeOut();
         }
     }
 }
