@@ -1,26 +1,28 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.pedroPathing.FieldPoints;
 
+@Config
 public class Turret {
     DcMotorEx turretEncoder;
 
-    public double K_p = 1;
-    private static final int acceptableAngleError = 2;
-    public static final int fullPowerThreshold = 3000;
-    public double angleGoal = 0;
-    private static final double encoderTicksPerDegree = (8192 / (2.75 * 2.75)) / 360.0;
+    public volatile static double K_p = 1;
+    public volatile static double acceptableAngleError = 2;
+    public volatile static double fullPowerThreshold = 100;
 
-    private static final int aimSwapThreshold = 14;
+    public volatile static double minPowerThreshold = 0.1;
+    public double angleGoal = 0;
+    private static final double encoderTicksPerDegree = (8192 * 2.75 * 2.75) / 360.0;
+
+    public volatile static int aimSwapThreshold = 14;
     public HiveSides hiveSide = HiveSides.AUDIENCE;
     private Pose[] aimPoses = new Pose[2];
     private CRServo turretServoOne;
@@ -75,8 +77,7 @@ public class Turret {
 
     public void setAngleGoalFieldRelative(Pose botPose, Pose aimGoal){
         double fieldAngleToTarget = findAngle(botPose, aimGoal);
-        double relativeAngleRad = fieldAngleToTarget - (botPose.heading() - Math.PI);
-
+        double relativeAngleRad = fieldAngleToTarget - (botPose.heading());
         // Normalizing to -pi, pi
         relativeAngleRad = Math.atan2(
                 Math.sin(relativeAngleRad),
@@ -84,13 +85,18 @@ public class Turret {
         );
 
         double currentAngleDeg = turretEncoder.getCurrentPosition() / encoderTicksPerDegree;
-        double desiredAngleDeg = Math.toDegrees(-relativeAngleRad);
+        double desiredAngleDeg = Math.toDegrees(relativeAngleRad);
         double deltaDeg = desiredAngleDeg - currentAngleDeg;
 
         deltaDeg = ((deltaDeg + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
 //        angleGoal = currentAngleDeg + deltaDeg;
 
-        angleGoal = Math.toDegrees(-relativeAngleRad);
+        angleGoal = Math.toDegrees(relativeAngleRad);
+    }
+
+    // Takes degrees from -180 to 180
+    public void overwriteAngleGoal(double givenAngleGoal) {
+        angleGoal = givenAngleGoal;
     }
 
     public void setAngleGoalBotRelative() {
@@ -104,27 +110,33 @@ public class Turret {
         return aimAngle;
     }
 
-    public boolean updateTurret(Pose botPose) {
-        boolean retVal = false;
+    public double[] updateTurret(Pose botPose) {
         updateAimSide(botPose);
         setAngleGoalFieldRelative(botPose, aimPoses[hiveSide.ordinal()]);
 
         // in ticks
         double error = getError();
 
-        if ((acceptableAngleError * encoderTicksPerDegree) < Math.abs(error)) {
+        // acceptable angle error in ticks < |error|
+        if (acceptableAngleError < Math.abs(error)) {
+            // error * adjustment ratio
             double power = error * K_p;
             double adjustedPower;
+            // if less than full power threshold
             if(Math.abs(power) >= fullPowerThreshold){
                 adjustedPower = Math.abs(power) / power;
-                retVal = true;
             } else {
                 adjustedPower = power / fullPowerThreshold;
-                retVal = false;
+            }
+            if (adjustedPower < minPowerThreshold) {
+                adjustedPower = minPowerThreshold * (Math.abs(power) / power);
             }
             moveServos(adjustedPower);
-        } else {moveServos(0);}
-        return retVal;
+            return new double[]{adjustedPower, error};
+        } else {
+            moveServos(0);
+            return new double[]{0.0, error};
+        }
     }
 
 /*    if ((acceptableAngleError * encoderTicksPerDegree) < Math.abs(error)) {
@@ -143,9 +155,22 @@ public class Turret {
         K_p = newKp;
     }
     public double getError(){
-        return (int) Math.round(angleGoal * encoderTicksPerDegree) - turretEncoder.getCurrentPosition();
+        // (where were going as degrees -> angle were going as ticks per degrees) - current angle as ticks
+        return (int) Math.round(angleGoal - (turretEncoder.getCurrentPosition() / encoderTicksPerDegree));
     }
     public double getEncoderPos() {
         return turretEncoder.getCurrentPosition();
+    }
+
+    public double getAngle() {
+        return turretEncoder.getCurrentPosition() / encoderTicksPerDegree;
+    }
+
+    public void changeAcceptableAngleError(double newError) {
+        acceptableAngleError = newError;
+    }
+
+    public void changeFullPowerThreshold(double newThresh) {
+        fullPowerThreshold = newThresh;
     }
 }
