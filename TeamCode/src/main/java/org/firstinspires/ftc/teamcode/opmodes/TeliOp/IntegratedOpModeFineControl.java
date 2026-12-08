@@ -21,7 +21,7 @@ public class IntegratedOpModeFineControl extends OpMode {
     Intake intake;
     public Shooter shooter;
 //Used to be positive, but cables were backwards. The correct direction is negative velo
-    public static double velocityGoal = -1200;
+    public static double velocityGoal = -1150;
     public ShooterGate shooterGate;
     public FlowerRobber flowerRobber;
     public boolean flowerStart;

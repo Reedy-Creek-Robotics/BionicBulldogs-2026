@@ -1,11 +1,13 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-
+@Configurable
 public class Transfer {
+    public static double POWER = 0.9;
 
     public enum TransferStates{
         INTAKE,
@@ -24,12 +26,12 @@ public class Transfer {
     }
 
     public void setModeIn(){
-        transferMotor.setPower(1);
+        transferMotor.setPower(POWER);
         currentState = TransferStates.INTAKE;
     }
 
     public void setModeOut(){
-        transferMotor.setPower(-1);
+        transferMotor.setPower(-POWER);
         currentState = TransferStates.OUTTAKE;
     }
 
