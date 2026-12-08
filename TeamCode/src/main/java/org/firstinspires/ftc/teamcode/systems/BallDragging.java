@@ -33,4 +33,12 @@ public class BallDragging {
             fullIntakeOut();
         }
     }
+
+    public void fullIntakeInToggle() {
+        if(intake.getIntakeState() == Intake.IntakeStates.FORWARD) {
+            fullIntakeStop();
+        } else {
+            fullIntakeIn();
+        }
+    }
 }

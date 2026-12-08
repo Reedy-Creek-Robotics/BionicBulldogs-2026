@@ -26,7 +26,7 @@ public class FieldPoints {
     }
 
     public static class StartingPositions {
-        public static final Pose redUp = poseFactory.of((tileSize * 2) + (botXSize / 2),  144 - (botYSize / 2), 90);
+        public static final Pose redUp = poseFactory.of((tileSize * 2) + (12.5 / 2), (16.0 / 2.0), 90);
         public static final Pose redDown = poseFactory.of((tileSize * 2) + (botXSize / 2) + 2.8, 144 - (botYSize / 2), 270);
         public static final Pose blueUp = poseFactory.of(144 - (tileSize * 2) - (botXSize / 2), 144 - (botYSize / 2), 270);
         public static final Pose blueDown = poseFactory.of(144 - (tileSize * 2) - (botXSize / 2) - 2.8, (botYSize / 2), 90);

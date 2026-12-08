@@ -41,4 +41,22 @@ public class Transfer {
     public TransferStates getState(){
         return currentState;
     }
+
+    public void ToggleModeIn(){
+        if (currentState == TransferStates.INTAKE){
+            setModeStop();
+        }
+        else{
+            setModeIn();
+        }
+    }
+
+    public void ToggleModeOut(){
+        if (currentState == TransferStates.OUTTAKE){
+            setModeStop();
+        }
+        else{
+            setModeOut();
+        }
+    }
 }

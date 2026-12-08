@@ -99,8 +99,6 @@ public class ShooterGate {
         }
     }
 
-
-
     public GateStates getGateState(){
         return currentState;
     }
