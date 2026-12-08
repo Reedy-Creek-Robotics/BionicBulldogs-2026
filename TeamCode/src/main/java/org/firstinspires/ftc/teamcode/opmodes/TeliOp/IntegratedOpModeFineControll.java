@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.TeliOp;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.panels.Panels;
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
@@ -15,13 +16,13 @@ import org.firstinspires.ftc.teamcode.subsystems.ShooterGate;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.systems.BallDragging;
 
+@Configurable
 @TeleOp(name = "IntegratedOpModeFineControll")
-
 public class IntegratedOpModeFineControll extends OpMode {
     Drivetrain drivetrain;
     Intake intake;
     public Shooter shooter;
-    public double velocityGoal;
+    public static double velocityGoal = 1950;
     public ShooterGate shooterGate;
     public FlowerRobber flowerRobber;
     public double blackboardHeading;
@@ -49,7 +50,6 @@ public class IntegratedOpModeFineControll extends OpMode {
         //shooter init
         shooter = new Shooter();
         shooter.initialize(hardwareMap);
-        velocityGoal = 1950;
 
         // Gate init
         shooterGate = new ShooterGate();
@@ -90,10 +90,11 @@ public class IntegratedOpModeFineControll extends OpMode {
 
         //intake
         if(gamepad1.rightBumperWasPressed()){
-            intake.ToggleForward();
-            if (transfer.getState() != Transfer.TransferStates.INTAKE) {
-                transfer.setModeStop();
-            }
+            ballDragging.fullIntakeInToggle();
+//            intake.ToggleForward();
+//            if (transfer.getState() != Transfer.TransferStates.INTAKE) {
+//                transfer.setModeStop();
+//            }
         }
         if(gamepad1.leftBumperWasPressed() ){
             ballDragging.fullIntakeOutToggle();
@@ -146,6 +147,9 @@ public class IntegratedOpModeFineControll extends OpMode {
         panelsTelemetry.debug("Shooter I: ", Shooter.I);
         panelsTelemetry.debug("Shooter D: ", Shooter.D);
         panelsTelemetry.debug("Shooter F: ", Shooter.F);
+        panelsTelemetry.addData("Error", velocityGoal - shooter.getMotorVelocity());
+        panelsTelemetry.addData("Requested V", velocityGoal);
+        panelsTelemetry.addData("Actual", shooter.getMotorVelocity());
         panelsTelemetry.update(telemetry);
     }
 }
