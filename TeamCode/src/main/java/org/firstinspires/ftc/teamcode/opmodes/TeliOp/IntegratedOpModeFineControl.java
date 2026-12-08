@@ -20,7 +20,8 @@ public class IntegratedOpModeFineControl extends OpMode {
     Drivetrain drivetrain;
     Intake intake;
     public Shooter shooter;
-    public static double velocityGoal = 1950;
+//Used to be positive, but cables were backwards. The correct direction is negative velo
+    public static double velocityGoal = -1200;
     public ShooterGate shooterGate;
     public FlowerRobber flowerRobber;
     public boolean flowerStart;

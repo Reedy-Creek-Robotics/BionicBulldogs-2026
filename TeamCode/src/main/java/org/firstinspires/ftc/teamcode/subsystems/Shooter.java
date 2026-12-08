@@ -20,7 +20,7 @@ public class Shooter {
         shooterDriveMotor = hwMap.get(DcMotorEx.class, "shooterDriveMotor");
         shooterDriveMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         shooterDriveMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooterDriveMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        shooterDriveMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         shooterDriveMotor.setVelocity(0.0);
         PIDFCoefficients velocityPIDF = shooterDriveMotor.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
         RobotLog.ii("shooterOrSomething", velocityPIDF.toString());
