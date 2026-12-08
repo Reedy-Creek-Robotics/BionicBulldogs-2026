@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.opmodes.TeliOp;
 
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.FlowerRobber;
@@ -11,6 +10,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterGate;
 
 //@TeleOp(name = "IntegratedOpMode")
+@Deprecated
 @Disabled
 public class IntegratedOpMode extends OpMode {
     Drivetrain drivetrain;
@@ -19,7 +19,6 @@ public class IntegratedOpMode extends OpMode {
     public double velocityGoal;
     public ShooterGate shooterGate;
     public FlowerRobber flowerRobber;
-    public double blackboardHeading;
     public boolean flowerStart;
 
     //public DcMotor turretMotor;
@@ -29,10 +28,7 @@ public class IntegratedOpMode extends OpMode {
         //drivetrain init
         drivetrain = new Drivetrain();
         drivetrain.init(hardwareMap);
-        //if(blackboard.containsKey("Heading")) {
-        //    blackboardHeading = (double) blackboard.get("Heading");
-        //    drivetrain.setPinpointHeading(blackboardHeading);
-        //}
+
 
         //intake init
         intake = new Intake();
@@ -50,7 +46,6 @@ public class IntegratedOpMode extends OpMode {
         flowerRobber = new FlowerRobber();
         flowerStart = true;
 
-        //telemetry.addData("blackboardHeading: ", blackboardHeading);
         telemetry.addLine("initialized");
         telemetry.update();
 

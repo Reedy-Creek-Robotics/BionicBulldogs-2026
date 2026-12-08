@@ -1,8 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.TeliOp;
 
 import com.bylazar.configurables.annotations.Configurable;
-import com.bylazar.panels.Panels;
-import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -17,15 +15,14 @@ import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.systems.BallDragging;
 
 @Configurable
-@TeleOp(name = "IntegratedOpModeFineControll")
-public class IntegratedOpModeFineControll extends OpMode {
+@TeleOp(name = "IntegratedOpModeFineControl")
+public class IntegratedOpModeFineControl extends OpMode {
     Drivetrain drivetrain;
     Intake intake;
     public Shooter shooter;
     public static double velocityGoal = 1950;
     public ShooterGate shooterGate;
     public FlowerRobber flowerRobber;
-    public double blackboardHeading;
     public boolean flowerStart;
     public Transfer transfer;
     public BallDragging ballDragging;
@@ -38,10 +35,6 @@ public class IntegratedOpModeFineControll extends OpMode {
         //drivetrain init
         drivetrain = new Drivetrain();
         drivetrain.init(hardwareMap);
-        //if(blackboard.containsKey("Heading")) {
-        //    blackboardHeading = (double) blackboard.get("Heading");
-        //    drivetrain.setPinpointHeading(blackboardHeading);
-        //}
 
         //intake init
         intake = new Intake();
@@ -66,7 +59,6 @@ public class IntegratedOpModeFineControll extends OpMode {
         flowerStart = true;
 
         panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
-        //telemetry.addData("blackboardHeading: ", blackboardHeading);
         panelsTelemetry.debug("initialized");
         panelsTelemetry.update(telemetry);
 
@@ -90,11 +82,12 @@ public class IntegratedOpModeFineControll extends OpMode {
 
         //intake
         if(gamepad1.rightBumperWasPressed()){
-            ballDragging.fullIntakeInToggle();
-//            intake.ToggleForward();
-//            if (transfer.getState() != Transfer.TransferStates.INTAKE) {
-//                transfer.setModeStop();
-//            }
+            //Uncomment the line bellow and comment everything else in the if statement to lock transfer to the intake
+//            ballDragging.fullIntakeInToggle();
+            intake.ToggleForward();
+            if (transfer.getState() != Transfer.TransferStates.INTAKE) {
+                transfer.setModeStop();
+            }
         }
         if(gamepad1.leftBumperWasPressed() ){
             ballDragging.fullIntakeOutToggle();
