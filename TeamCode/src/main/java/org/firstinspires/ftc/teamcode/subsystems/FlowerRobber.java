@@ -11,22 +11,27 @@ public class FlowerRobber {
         down
     }
     RobberStates Robberstate;
-    public Servo robber;
+    public Servo robberLeft;
+    public Servo robberRight;
+
     public void init(HardwareMap hardwareMap){
-        robber = hardwareMap.get(Servo.class, "robber");
+        robberLeft = hardwareMap.get(Servo.class, "robberLeft");
+        robberRight = hardwareMap.get(Servo.class, "robberRight");
         Robberstate = RobberStates.up;
-        robber.setPosition(0.45);
+        robberLeft.setPosition(0.45);
+        robberRight.setPosition(0.0);
     }
 
     public void setUP(){
-        robber.setPosition(0.45);
+        robberLeft.setPosition(0.45);
+        robberRight.setPosition(0.0);
         Robberstate = RobberStates.up;
 
     }
     public void setDOWN(){
-        robber.setPosition(0.0);
+        robberLeft.setPosition(0.0);
+        robberRight.setPosition(0.45);
         Robberstate = RobberStates.down;
-
     }
     public void toggleState(){
         if (Robberstate == RobberStates.up){
@@ -34,6 +39,14 @@ public class FlowerRobber {
         } else{
             setUP();
         }
+    }
+
+    public double getLeftServoPosition(){
+        return robberLeft.getPosition();
+    }
+
+    public double getRightServoPosition(){
+        return robberRight.getPosition();
     }
 
     public RobberStates getState(){
