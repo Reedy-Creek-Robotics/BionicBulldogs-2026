@@ -1,5 +1,9 @@
 package org.firstinspires.ftc.teamcode.opmodes.TeliOp;
 
+import com.bylazar.panels.Panels;
+import com.bylazar.telemetry.JoinedTelemetry;
+import com.bylazar.telemetry.PanelsTelemetry;
+import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -25,6 +29,7 @@ public class IntegratedOpModeFineControll extends OpMode {
     public Transfer transfer;
     public BallDragging ballDragging;
 
+    public TelemetryManager panelsTelemetry;
     //public DcMotor turretMotor;
 
 
@@ -60,9 +65,10 @@ public class IntegratedOpModeFineControll extends OpMode {
 
         flowerStart = true;
 
+        panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
         //telemetry.addData("blackboardHeading: ", blackboardHeading);
-        telemetry.addLine("initialized");
-        telemetry.update();
+        panelsTelemetry.debug("initialized");
+        panelsTelemetry.update(telemetry);
 
     }
 
@@ -130,12 +136,16 @@ public class IntegratedOpModeFineControll extends OpMode {
         ShooterGate.GateStates gateState = shooterGate.getGateState();
 
         // Telemetry
-        telemetry.addData("Gate State: " , gateState);
-        telemetry.addData("Intake State: ", intake.getIntakeState());
-        telemetry.addData("Requested Shooter Vel: ", velocityGoal);
-        telemetry.addData("Actual Shooter Vel: ", shooter.getMotorVelocity());
-        telemetry.addData("Heading: ", drivetrain.getPinpointHeading());
-        telemetry.addData("Flower Intake: ", flowerRobber.getState());
-        telemetry.update();
+        panelsTelemetry.debug("Gate State: " , gateState);
+        panelsTelemetry.debug("Intake State: ", intake.getIntakeState());
+        panelsTelemetry.debug("Requested Shooter Vel: ", velocityGoal);
+        panelsTelemetry.debug("Actual Shooter Vel: ", shooter.getMotorVelocity());
+        panelsTelemetry.debug("Heading: ", drivetrain.getPinpointHeading());
+        panelsTelemetry.debug("Flower Intake: ", flowerRobber.getState());
+        panelsTelemetry.debug("Shooter P: ", Shooter.P);
+        panelsTelemetry.debug("Shooter I: ", Shooter.I);
+        panelsTelemetry.debug("Shooter D: ", Shooter.D);
+        panelsTelemetry.debug("Shooter F: ", Shooter.F);
+        panelsTelemetry.update(telemetry);
     }
 }

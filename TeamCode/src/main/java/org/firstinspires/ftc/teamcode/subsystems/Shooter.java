@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -7,12 +8,13 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.RobotLog;
 
+@Configurable
 public class Shooter {
     public DcMotorEx shooterDriveMotor;
-    public double P = 10;
-    public double I = 3;
-    public double D = 0;
-    public double F = 0;
+    public static double P = 10;
+    public static double I = 3;
+    public static double D = 0;
+    public static double F = 0;
 
     public void initialize(HardwareMap hwMap){
         shooterDriveMotor = hwMap.get(DcMotorEx.class, "shooterDriveMotor");
