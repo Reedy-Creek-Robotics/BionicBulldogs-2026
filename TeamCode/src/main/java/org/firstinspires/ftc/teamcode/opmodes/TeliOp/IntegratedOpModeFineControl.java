@@ -96,12 +96,12 @@ public class IntegratedOpModeFineControl extends OpMode {
 
         //shooter
         if(gamepad1.dpadUpWasPressed()) {
-            velocityGoal = velocityGoal + 50;
+            velocityGoal = velocityGoal + 25;
             shooter.setVel(velocityGoal);
         }
 
         if(gamepad1.dpadDownWasPressed()){
-            velocityGoal = velocityGoal - 50;
+            velocityGoal = velocityGoal - 25;
             shooter.setVel(velocityGoal);
         }
 
