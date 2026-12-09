@@ -21,7 +21,9 @@ public class FlowerRobberTest extends OpMode {
         if (gamepad1.circleWasPressed()){
             flowerRobber.toggleState();
         }
-        telemetry.addData("Fliper State: ", flowerRobber.getState());
+        telemetry.addData("Flipper State: ", flowerRobber.getState());
+        telemetry.addData("Left Servo Position:", flowerRobber.getLeftServoPosition());
+        telemetry.addData("Right Servo Position:", flowerRobber.getRightServoPosition());
         telemetry.update();
     }
 }
