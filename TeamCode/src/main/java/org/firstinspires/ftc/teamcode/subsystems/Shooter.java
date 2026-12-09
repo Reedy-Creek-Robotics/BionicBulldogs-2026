@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.util.RobotLog;
 @Configurable
 public class Shooter {
     public DcMotorEx shooterDriveMotor;
-    public static double P = 10;
+    public static double P = 320;
     public static double I = 3;
     public static double D = 0;
     public static double F = 0;
@@ -20,7 +20,7 @@ public class Shooter {
         shooterDriveMotor = hwMap.get(DcMotorEx.class, "shooterDriveMotor");
         shooterDriveMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         shooterDriveMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooterDriveMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        shooterDriveMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         shooterDriveMotor.setVelocity(0.0);
         PIDFCoefficients velocityPIDF = shooterDriveMotor.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
         RobotLog.ii("shooterOrSomething", velocityPIDF.toString());

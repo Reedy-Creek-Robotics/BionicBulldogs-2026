@@ -20,7 +20,8 @@ public class IntegratedOpModeFineControl extends OpMode {
     Drivetrain drivetrain;
     Intake intake;
     public Shooter shooter;
-    public static double velocityGoal = 1950;
+//Used to be positive, but cables were backwards. The correct direction is negative velo
+    public static double velocityGoal = -1150;
     public ShooterGate shooterGate;
     public FlowerRobber flowerRobber;
     public boolean flowerStart;
@@ -95,12 +96,12 @@ public class IntegratedOpModeFineControl extends OpMode {
 
         //shooter
         if(gamepad1.dpadUpWasPressed()) {
-            velocityGoal = velocityGoal + 50;
+            velocityGoal = velocityGoal + 25;
             shooter.setVel(velocityGoal);
         }
 
         if(gamepad1.dpadDownWasPressed()){
-            velocityGoal = velocityGoal - 50;
+            velocityGoal = velocityGoal - 25;
             shooter.setVel(velocityGoal);
         }
 
