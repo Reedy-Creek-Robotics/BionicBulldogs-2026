@@ -57,6 +57,7 @@ public final class StraightDrive {
 
     public void pause() {
         zero();
+        settle = 0;
         anchored = false;
     }
 
@@ -99,8 +100,7 @@ public final class StraightDrive {
 
     public double[] update(double x, double y, double heading, double vxField, double vyField, double omega) {
         if (!(isFinite(x) && isFinite(y) && isFinite(heading) && isFinite(vxField) && isFinite(vyField) && isFinite(omega))) {
-            zero();
-            anchored = false;
+            pause();
             if (status == ModelDrive.Status.DRIVING && ++noPose >= NO_POSE_TICKS) finish(ModelDrive.Status.NO_POSE);
             return out;
         }

@@ -136,6 +136,7 @@ public class ModelMove {
         straightMove = true;
         readPose();
         if (err == null && !poseOk) err = "no pose: Pinpoint not ready";
+        if (err == null && !Double.isFinite(power)) err = "not a number";
         boolean ok = err == null
                 ? straight.start(x, y, h, forward, left, Math.toRadians(turnDeg), Math.min(power, drive.maxPower()))
                 : straight.refuse(err);
@@ -292,6 +293,10 @@ public class ModelMove {
         }
         if (keep) {
             readPose();
+            if (!poseOk) {
+                drive.goTo(Double.NaN, Double.NaN, Double.NaN);
+                return started(was, false, "no pose: cannot set the intermediate headings");
+            }
             heading = h;
         }
         for (int i = 0; i <= n; i++) {
@@ -373,13 +378,18 @@ public class ModelMove {
             brake();
             return true;
         }
-        if (leg < legs && poseOk && Math.hypot(x - lx[leg], y - ly[leg]) < lr[leg]) {
+        while (leg < legs && poseOk && Math.hypot(x - lx[leg], y - ly[leg]) < lr[leg]) {
             leg++;
             drive.goTo(lx[leg], ly[leg], lh[leg]);
         }
+        double[] c = drive.update(poseOk ? x : Double.NaN, y, h, vx, vy, w, leg == legs);
+        if (drive.status() == ModelDrive.Status.UNREACHABLE) {
+            refused = drive.unreachableReason(drive.goalX(), drive.goalY(), drive.goalHeading());
+            dropActions();
+        } else if (drive.status() == ModelDrive.Status.NO_POSE) {
+            dropActions();
+        }
         if (acts > 0 && poseOk) runActions(measureProgress());
-        double nan = Double.NaN;
-        double[] c = poseOk ? drive.update(x, y, h, vx, vy, w) : drive.update(nan, nan, nan, nan, nan, nan);
         if (!drive.busy()) {
             brake();
             runActions(Double.POSITIVE_INFINITY);
@@ -403,7 +413,8 @@ public class ModelMove {
         double[] c = poseOk ? straight.update(x, y, h, vx, vy, w) : straight.update(nan, nan, nan, nan, nan, nan);
         if (!straight.busy()) {
             brake();
-            runActions(Double.POSITIVE_INFINITY);
+            if (straight.status() == ModelDrive.Status.NO_POSE) dropActions();
+            else runActions(Double.POSITIVE_INFINITY);
             return false;
         }
         ModelDrive.wheelPowers(c, vbat, wheels);
@@ -581,13 +592,15 @@ public class ModelMove {
 
     private void readPose() {
         pinpoint.update();
-        poseOk = pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY;
         x = pinpoint.getPosX(DistanceUnit.INCH);
         y = pinpoint.getPosY(DistanceUnit.INCH);
         h = pinpoint.getHeading(AngleUnit.RADIANS);
         vx = pinpoint.getVelX(DistanceUnit.INCH);
         vy = pinpoint.getVelY(DistanceUnit.INCH);
         w = pinpoint.getHeadingVelocity(UnnormalizedAngleUnit.RADIANS);
+        poseOk = pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY
+                && Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(h)
+                && Double.isFinite(vx) && Double.isFinite(vy) && Double.isFinite(w);
     }
 
     private void brake() {

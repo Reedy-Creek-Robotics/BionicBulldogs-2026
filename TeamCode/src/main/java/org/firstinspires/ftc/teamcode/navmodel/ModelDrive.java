@@ -143,6 +143,7 @@ public final class ModelDrive {
 
     public void pause() {
         zero();
+        hold = 0;
         stallAnchored = false;
     }
 
@@ -203,9 +204,12 @@ public final class ModelDrive {
     }
 
     public double[] update(double x, double y, double heading, double vxField, double vyField, double omega) {
+        return update(x, y, heading, vxField, vyField, omega, true);
+    }
+
+    public double[] update(double x, double y, double heading, double vxField, double vyField, double omega, boolean finalGoal) {
         if (!(isFinite(x) && isFinite(y) && isFinite(heading) && isFinite(vxField) && isFinite(vyField) && isFinite(omega))) {
-            zero();
-            stallAnchored = false;
+            pause();
             if (status == Status.DRIVING && ++noPose >= NO_POSE_TICKS) finish(Status.NO_POSE);
             return out;
         }
@@ -229,7 +233,7 @@ public final class ModelDrive {
         dist = Math.hypot(gx - x, gy - y);
         headErr = Math.abs(wrap(gh - h));
         boolean in = dist < POS_TOL && headErr < HEAD_TOL && Math.hypot(bvx, bvy) < SPEED_TOL && Math.abs(omega) < YAW_TOL;
-        hold = in ? hold + 1 : 0;
+        hold = finalGoal && in ? hold + 1 : 0;
         if (hold >= HOLD_STEPS) {
             finish(Status.ARRIVED);
             return out;
@@ -245,7 +249,7 @@ public final class ModelDrive {
         }
         observe(x, y, h, gx, gy, gh, bvx, bvy, omega, prev, mem, obs);
         float[] a = forward(obs);
-        if (DONE_OUTPUT && a[3] > DONE_THRESHOLD && dist < DONE_GUARD_POS && headErr < DONE_GUARD_HEAD) {
+        if (finalGoal && DONE_OUTPUT && a[3] > DONE_THRESHOLD && dist < DONE_GUARD_POS && headErr < DONE_GUARD_HEAD) {
             doneByModel = true;
             finish(Status.ARRIVED);
             return out;
