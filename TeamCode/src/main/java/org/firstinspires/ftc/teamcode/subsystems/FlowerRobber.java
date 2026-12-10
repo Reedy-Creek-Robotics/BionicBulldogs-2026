@@ -15,10 +15,10 @@ public class FlowerRobber {
     public Servo robberLeft;
     public Servo robberRight;
 
-    public static double leftUp = 1.0;
-    public static double leftDown = 0.595;
+    public static double leftUp = 0.97;
+    public static double leftDown = 0.58;
     public static double rightUp = 0.0;
-    public static double rightDown = 0.405;
+    public static double rightDown = 0.39;
 
     public void init(HardwareMap hardwareMap){
         robberLeft = hardwareMap.get(Servo.class, "robberLeft");
