@@ -21,7 +21,9 @@ public class ModelMove {
     public static final int MAX_AT = 24;
     public static final int MAX_SEQ = 64;
     public static final double DEFAULT_VIA_RADIUS = 10.0;
-    public static final double MIN_VIA_RADIUS = ModelDrive.POS_TOL;
+    // the smallest radius the model trained with (env.via_radius): if under the robot has to pass a point so exactly
+    // that it misses and does a circle (at 0.5 in a third of the moves in the training simulator timed out)
+    public static final double MIN_VIA_RADIUS = 3.0;
     public static final double HOLD_POS_TOL = 3.0, HOLD_HEAD_TOL = 0.15;
     private static final int VOLTAGE_EVERY = 5;
     private static final String[] NAMES = {NavHardware.FL, NavHardware.FR, NavHardware.BL, NavHardware.BR};
