@@ -29,13 +29,13 @@ public class RedShootPark extends LinearOpMode {
         Runnable show = () -> { move.addTelemetry(); telemetry.update(); };
         waitForStart();
 
-        intake.setFORWARD();                                // at start
         shooter.setVel(-1150);
-        transfer.setModeIn();
         robber.setUP();
         sleep(3000);
         move.driveTo(54.71, 12.17, 83.94, show);            // 1
         move.waitUntil(() -> Math.abs(shooter.getMotorVelocity() - 1150) <= 50, 1200, show); // at 1: until the shooter is at 1150 (at most 1.2 s)
+        transfer.setModeIn();
+        intake.setFORWARD();                                // at start
         gate.open();
         move.sleepAndHold(500, show);
         move.at(0, () -> intake.setSTOP())                  // 0% of the way to 2
