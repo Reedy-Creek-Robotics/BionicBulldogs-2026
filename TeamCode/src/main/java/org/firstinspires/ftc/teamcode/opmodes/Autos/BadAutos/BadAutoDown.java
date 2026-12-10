@@ -11,7 +11,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterGate;
 
 import java.util.concurrent.TimeUnit;
-
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
+@Disabled
 @Autonomous
 public class BadAutoDown extends LinearOpMode {
     private static final int velocityGoal = 2100;

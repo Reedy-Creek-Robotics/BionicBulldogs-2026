@@ -79,3 +79,5 @@ lint/generated/
 lint/outputs/
 lint/tmp/
 # lint/reports/
+# Calibration OpModes (Data Collect, Drive Collect): local only, never pushed
+TeamCode/src/main/java/org/firstinspires/ftc/teamcode/opmodes/bizzare-calibration/
