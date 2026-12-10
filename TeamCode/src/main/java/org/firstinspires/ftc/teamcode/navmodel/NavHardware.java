@@ -233,7 +233,7 @@ public class NavHardware {
         s.samples = 0;
         s.cmdMs[0] = s.cmdMs[1] = s.cmdMs[2] = s.cmdMs[3] = Double.NaN;
         for (int i = 0; i < 4; i++) {
-            s.enc[i] = drive[i].getCurrentPosition();
+            s.enc[i] = drive[i].getCurrentPosition();   
             s.vel[i] = drive[i].getVelocity();
         }
         long t1 = System.nanoTime();
@@ -324,6 +324,7 @@ public class NavHardware {
             if (b - a >= WRITE_MIN_NS) s.cmdMs[i] = (a + (b - a) / 2 - s.nanos) * 1e-6;
         }
     }
+
 
     public boolean driveSticks(Gamepad g, double scale, double deadband, double viewH) {
         double up = -g.left_stick_y, right = g.left_stick_x, w = -g.right_stick_x;

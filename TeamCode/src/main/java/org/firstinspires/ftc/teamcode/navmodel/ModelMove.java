@@ -17,7 +17,7 @@ import java.util.function.BooleanSupplier;
 
 public class ModelMove {
     public static final long SLOW_LOOP_NS = 100_000_000L;
-    public static final int MAX_VIA = 8;
+    public static final int MAX_VIA = ModelDrive.MAX_VIA;
     public static final int MAX_AT = 24;
     public static final int MAX_SEQ = 64;
     public static final double DEFAULT_VIA_RADIUS = 10.0;
@@ -49,7 +49,7 @@ public class ModelMove {
     private double pathLen = Double.NaN, progress = Double.NaN;
     private final double[] lx = new double[MAX_VIA + 1], ly = new double[MAX_VIA + 1], lr = new double[MAX_VIA];
     private final double[] lh = new double[MAX_VIA + 1];
-    private int legs, leg;
+    private int legs;
     private boolean holding, held;
     private long holdEndNs;
     private double hx, hy, hh;
@@ -123,7 +123,7 @@ public class ModelMove {
         String err = queueError;
         queued = 0;
         queueError = viaError = null;
-        legs = leg = 0;
+        legs = 0;
         dropActions();
         acts = err == null ? queuedActs : 0;
         for (int i = 0; i < acts; i++) {
@@ -224,7 +224,7 @@ public class ModelMove {
     public boolean sleepAndHold(long ms) { return sleepAndHold(ms, null); }
 
     public void hold(long ms) {
-        legs = leg = 0;
+        legs = 0;
         queued = 0;
         queueError = viaError = null;
         dropActions();
@@ -271,7 +271,7 @@ public class ModelMove {
         String err = queueError != null ? queueError : viaError;
         queued = 0;
         queueError = viaError = null;
-        legs = leg = 0;
+        legs = 0;
         dropActions();
         acts = err == null ? queuedActs : 0;
         for (int i = 0; i < acts; i++) {
@@ -317,8 +317,9 @@ public class ModelMove {
         lx[n] = x;
         ly[n] = y;
         lh[n] = heading;
-        legs = n;
-        return started(was, drive.goTo(lx[0], ly[0], lh[0]), null);
+        boolean ok = drive.goTo(lx, ly, lh, lr, n);
+        legs = ok ? n : 0;
+        return started(was, ok, ok ? null : "the route was refused");
     }
 
     private boolean started(boolean wasBusy, boolean ok, String reason) {
@@ -378,11 +379,7 @@ public class ModelMove {
             brake();
             return true;
         }
-        while (leg < legs && poseOk && Math.hypot(x - lx[leg], y - ly[leg]) < lr[leg]) {
-            leg++;
-            drive.goTo(lx[leg], ly[leg], lh[leg]);
-        }
-        double[] c = drive.update(poseOk ? x : Double.NaN, y, h, vx, vy, w, leg == legs);
+        double[] c = drive.update(poseOk ? x : Double.NaN, y, h, vx, vy, w);
         if (drive.status() == ModelDrive.Status.UNREACHABLE) {
             refused = drive.unreachableReason(drive.goalX(), drive.goalY(), drive.goalHeading());
             dropActions();
@@ -446,7 +443,7 @@ public class ModelMove {
         holding = false;
         drive.stop();
         straight.stop();
-        legs = leg = 0;
+        legs = 0;
         dropActions();
         powered = true;
         brake();
@@ -465,7 +462,7 @@ public class ModelMove {
         drive.setBlueAlliance(blue);
         if (straight.busy()) straight.stop();
         holding = false;
-        legs = leg = 0;
+        legs = 0;
         brake();
     }
 
@@ -488,7 +485,7 @@ public class ModelMove {
 
     public int viaCount() { return legs; }
 
-    public int viaPassed() { return leg; }
+    public int viaPassed() { return legs > 0 ? drive.viaPassed() : 0; }
 
     public String whyRefused() { return refused; }
 
@@ -519,6 +516,7 @@ public class ModelMove {
                 : drive.doneByModel() ? "  (model said done)" : "  (settled)";
         t.addData("Move", s == ModelDrive.Status.UNREACHABLE && refused != null ? "UNREACHABLE: " + refused
                 : String.format("%s  %.1f s%s", s, drive.elapsedS(), how));
+        int leg = viaPassed();
         if (s == ModelDrive.Status.IDLE) t.addData("Goal", "none");
         else t.addData(leg < legs ? "Via" : "Goal", "(%.1f, %.1f) %.0f deg%s", drive.goalX(), drive.goalY(),
                 Math.toDegrees(drive.goalHeading()), legs > 0 ? String.format("  (point %d of %d)", leg + 1, legs + 1) : "");
@@ -539,6 +537,7 @@ public class ModelMove {
     }
 
     private double measureProgress() {
+        int leg = viaPassed();
         double rest = Math.hypot(lx[leg] - x, ly[leg] - y);
         for (int i = leg; i < legs; i++) rest += Math.hypot(lx[i + 1] - lx[i], ly[i + 1] - ly[i]);
         if (Double.isNaN(pathLen)) pathLen = rest;
