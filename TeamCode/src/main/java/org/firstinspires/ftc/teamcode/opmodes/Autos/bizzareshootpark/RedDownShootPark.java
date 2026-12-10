@@ -42,5 +42,7 @@ public class RedDownShootPark extends LinearOpMode {
         shooter.setVel(0);
         transfer.setModeStop();
         gate.close();
+        robber.setEND();
+        move.sleepAndHold(30000, show); // hold for 30 seconds to end the opmode
     }
 }

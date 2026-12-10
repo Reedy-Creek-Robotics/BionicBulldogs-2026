@@ -40,6 +40,10 @@ public class BlueUpShootPark extends LinearOpMode {
         move.sleepAndHold(500, show);
         move.at(0, () -> intake.setSTOP())                  // 0% of the way to 2
                 .at(0, () -> gate.close())                  // 0% of the way to 2
+                .at(0, () -> transfer.setModeStop())       // 0% of the way to 2
+                .at(0, () -> shooter.setVel(0))            // 0% of the way to 2
+                .at(1, () -> robber.setEND())                    // 100% of the way to 2
                 .driveTo(132, 50.5, 270, show);             // 2
+        move.sleepAndHold(30000, show); // hold for 30 seconds to end the opmode
     }
 }
