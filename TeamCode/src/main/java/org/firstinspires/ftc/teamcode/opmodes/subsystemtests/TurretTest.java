@@ -1,61 +1,85 @@
 package org.firstinspires.ftc.teamcode.opmodes.subsystemtests;
 
+
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
-import org.firstinspires.ftc.teamcode.pedroPathing.FieldPoints;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
 
+@Config
 @TeleOp(name = "Turret Test")
-public class TurretTest extends OpMode {
-    public Turret turret;
+public class TurretTest extends OpMode{
+    Turret turret;
     Follower follower;
     PoseFactory poseFactory;
-    Pose goalPose;
-    double angleGoal = 0;
-    public final int goalAdjust = 20;
-    public void init(){
+    double kpAdjust = 0;
+    FtcDashboard dashboard;
+
+    public static volatile int yaLikeJazz = 0;
+
+    @Override
+    public void init() {
+        dashboard = FtcDashboard.getInstance();
+
         turret = new Turret();
         turret.init(hardwareMap, Turret.Team.RED);
 
-        follower = Constants.create(hardwareMap);
-
         poseFactory = PoseFactory.degrees();
 
-        follower.setPose(FieldPoints.StartingPositions.redUp);
-
-        goalPose = poseFactory.of(0,0,0);
+        follower = Constants.create(hardwareMap);
+        follower.setPose(poseFactory.of(48+6.25, 8, 90));
+        telemetry = new MultipleTelemetry(telemetry, dashboard.getTelemetry());
     }
 
-    public void loop(){
-        if(gamepad1.dpadUpWasPressed()){
-            goalPose = poseFactory.of(goalPose.x(),goalPose.y() + goalAdjust,goalPose.heading());
-            angleGoal = angleGoal + 5;
-        } else if(gamepad1.dpadDownWasPressed()){
-            goalPose = poseFactory.of(goalPose.x(),goalPose.y() - goalAdjust,goalPose.heading());
-            angleGoal = angleGoal - 5;
-        } else if(gamepad1.dpadRightWasPressed()){
-            goalPose = poseFactory.of(goalPose.x() + goalAdjust,goalPose.y(),goalPose.heading());
-            turret.setKp(turret.K_p + 0.01);
-        } else if(gamepad1.dpadLeftWasPressed()){
-            goalPose = poseFactory.of(goalPose.x() - goalAdjust,goalPose.y(),goalPose.heading());
-            turret.setKp(turret.K_p - 0.01);
-        }
+    @Override
+    public void loop() {
+//        if (gamepad1.dpadLeftWasPressed()) {
+//            kpAdjust = kpAdjust - 0.02;
+//        }
+//        if (gamepad1.dpadRightWasPressed()) {
+//            kpAdjust = kpAdjust + 0.02;
+//        }
+//        if (gamepad1.dpadUpWasPressed()) {
+//            turret.setKp(turret.K_p + kpAdjust);
+//        }
+//        if (gamepad1.dpadDownWasPressed()) {
+//            turret.setKp(turret.K_p - kpAdjust);
+//        }
+//        if (gamepad1.xWasPressed()) {
+//            turret.changeAcceptableAngleError(turret.acceptableAngleError - 0.25);
+//        }
+//        if (gamepad1.bWasPressed()) {
+//            turret.changeAcceptableAngleError(turret.acceptableAngleError + 0.25);
+//        }
+//        if (gamepad1.yWasPressed()) {
+//            turret.changeFullPowerThreshold(turret.fullPowerThreshold + 5);
+//        }
+//        if (gamepad1.aWasPressed()) {
+//            turret.changeFullPowerThreshold(turret.fullPowerThreshold - 5);
+//        }
 
         follower.update();
+        double[] updateOut = turret.updateTurret(follower.pose());
 
-        turret.updateTurret(follower.pose());
 
-        telemetry.addData("Bot X: ", follower.pose().x());
-        telemetry.addData("Bot y: ", follower.pose().y());
-        telemetry.addData("Bot Heading: ", follower.pose().heading());
-        telemetry.addData("AimSide: ", turret.hiveSide);
-        telemetry.addData("K_p: ", turret.K_p);
-        telemetry.addData("Aim Goal:", turret.angleGoal);
+        telemetry.addData("buzz huzz: ", TurretTest.yaLikeJazz);
+        telemetry.addData("Turning Power: ", updateOut[0]);
+        telemetry.addData("Error(deg): ", updateOut[1]);
+        telemetry.addData("Acceptable Angle Error: ", Turret.acceptableAngleError);
+        telemetry.addData("Angle Goal: ", turret.angleGoal);
+        telemetry.addData("Encoder Angle(deg): ", turret.getAngle());
+        telemetry.addData("Aim Side: ", turret.hiveSide);
+        telemetry.addData("K_p: ", Turret.K_p);
+        telemetry.addData("K_p Adjust: ", kpAdjust);
+        telemetry.addData("Full Power Threshold: ", Turret.fullPowerThreshold);
+        telemetry.addData("Min Pow: ", Turret.minPowerThreshold);
         telemetry.update();
     }
 }

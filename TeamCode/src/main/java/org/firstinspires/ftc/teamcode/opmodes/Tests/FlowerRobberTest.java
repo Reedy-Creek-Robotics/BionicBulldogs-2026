@@ -27,6 +27,8 @@ public class FlowerRobberTest extends OpMode {
         }
 
         telemetry.addData("Flipper State: ", flowerRobber.getState());
+        telemetry.addData("Left Servo Position:", flowerRobber.getLeftServoPosition());
+        telemetry.addData("Right Servo Position:", flowerRobber.getRightServoPosition());
         telemetry.update();
     }
 }
