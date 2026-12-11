@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterGate;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
+import org.firstinspires.ftc.teamcode.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.systems.BallDragging;
 import org.firstinspires.ftc.teamcode.systems.FullIntakeHandler;
 
@@ -31,7 +32,6 @@ public class IntegratedOpModeFineControl extends OpMode {
     public BallDragging ballDragging;
     public FullIntakeHandler fullIntakeHandler;
     public BeamBrake beamBrake;
-
     public TelemetryManager panelsTelemetry;
 
     public void init() {
@@ -156,7 +156,7 @@ public class IntegratedOpModeFineControl extends OpMode {
         panelsTelemetry.debug("Shooter F: ", Shooter.F);
         panelsTelemetry.debug("Beam State: ", beamBrake.lastState);
         panelsTelemetry.debug("Ball Count: ", beamBrake.ballCount);
-        panelsTelemetry.addData("Error", velocityGoal - shooter.getMotorVelocity());
+        panelsTelemetry.addData("Shooter Error", velocityGoal - shooter.getMotorVelocity());
         panelsTelemetry.addData("Requested V", velocityGoal);
         panelsTelemetry.addData("Actual", shooter.getMotorVelocity());
         panelsTelemetry.update(telemetry);
