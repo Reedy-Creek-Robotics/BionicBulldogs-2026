@@ -26,14 +26,22 @@ public class RedUpShootPark extends LinearOpMode {
         gate.init(hardwareMap);                                   // closed; nothing calls gate.updateLoop(), so it stays as set
         FlowerRobber robber = new FlowerRobber();
         robber.init(hardwareMap);                                 // up
-        Runnable show = () -> { move.addTelemetry(); telemetry.update(); };
+        Runnable show = () -> {
+            blackboard.put("x-position", move.x());
+            blackboard.put("y-position", move.y());
+            blackboard.put("heading", move.headingDeg());
+            telemetry.addData("Blackboard x", blackboard.get("x-position"));
+            move.addTelemetry();
+            telemetry.update();
+        };
         waitForStart();
+        show.run();
 
         shooter.setVel(-1125);
         robber.setUP();
         sleep(3000);
         move.driveTo(54.71, 12.17, 85, show);            // 1
-        move.waitUntil(() -> Math.abs(shooter.getMotorVelocity() - 1125) <= 50, 1200, show); // at 1: until the shooter is at 1125 (at most 1.2 s)
+        move.waitUntil(() -> Math.abs(shooter.getMotorVelocity() + 1125) <= 50, 1200, show); // at 1: until the shooter is at 1125 (at most 1.2 s)
         transfer.setModeIn();
         intake.setFORWARD();                                // at start
         gate.open();
@@ -44,9 +52,10 @@ public class RedUpShootPark extends LinearOpMode {
                 .at(0, () -> shooter.setVel(0))            // 0% of the way to 2
                 .at(1, () -> robber.setEND())                    // 100% of the way to 2
                 .driveTo(12, 93.5, 90, show);               // 2
+
+        //blackboard.put("x-position", move.x());
+        //blackboard.put("y-position", move.y());
+        //blackboard.put("heading", move.headingDeg());
         move.sleepAndHold(30000, show); // hold for 30 seconds to end the opmode
-        blackboard.put("x-position", move.x());
-        blackboard.put("y-position", move.y());
-        blackboard.put("heading", move.headingDeg());
     }
 }

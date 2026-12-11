@@ -42,10 +42,10 @@ public class IntegratedOpModeRed extends OpMode {
     public Pose startPose;
     public PoseFactory poseFactory;
     public TelemetryManager panelsTelemetry;
-    public Object xPosition;
-    public Object yPosition;
+    public double xPosition;
+    public double yPosition;
 
-    public Object heading;
+    public double heading;
 
     public void init() {
         //drivetrain init
@@ -88,9 +88,9 @@ public class IntegratedOpModeRed extends OpMode {
 //        follower = Constants.create(hardwareMap);
 //        follower = new ModelMove(this, 48 + (12.25 / 2), 15.5 / 2, 90);
 //        startPose = poseFactory.of(48 + (12.25 / 2), 15.5 / 2, 90);
-        xPosition = blackboard.getOrDefault("x-position", 48 + (12.25 / 2));
-        yPosition = blackboard.getOrDefault("y-position", 15.5 / 2);
-        heading = blackboard.getOrDefault("heading", 90);
+        xPosition = (double) blackboard.getOrDefault("x-position", 48 + (12.25 / 2));
+        yPosition = (double) blackboard.getOrDefault("y-position", 15.5 / 2);
+        heading = (double) blackboard.getOrDefault("heading", 90.0);
         follower = new ModelMove(this, xPosition, yPosition, heading);
 
 
@@ -102,6 +102,9 @@ public class IntegratedOpModeRed extends OpMode {
 
         panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
         panelsTelemetry.debug("initialized");
+        panelsTelemetry.debug("Blackboard x", xPosition);
+        panelsTelemetry.debug("Blackboard y", yPosition);
+        panelsTelemetry.debug("Blackboard heading", heading);
         panelsTelemetry.update(telemetry);
 
     }

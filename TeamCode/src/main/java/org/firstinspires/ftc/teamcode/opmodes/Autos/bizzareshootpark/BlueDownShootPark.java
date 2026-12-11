@@ -26,8 +26,15 @@ public class BlueDownShootPark extends LinearOpMode {
         gate.init(hardwareMap);                                   // closed; nothing calls gate.updateLoop(), so it stays as set
         FlowerRobber robber = new FlowerRobber();
         robber.init(hardwareMap);                                 // up
-        Runnable show = () -> { move.addTelemetry(); telemetry.update(); };
+        Runnable show = () -> {
+            blackboard.put("x-position", move.x());
+            blackboard.put("y-position", move.y());
+            blackboard.put("heading", move.headingDeg());
+            move.addTelemetry();
+            telemetry.update();
+        };
         waitForStart();
+        show.run();
 
         shooter.setVel(-1140);                              // at start
         robber.setUP();
