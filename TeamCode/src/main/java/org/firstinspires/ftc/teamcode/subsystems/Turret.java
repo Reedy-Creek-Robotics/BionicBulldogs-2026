@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 
 import com.acmerobotics.dashboard.config.Config;
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -10,19 +11,19 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.pedroPathing.FieldPoints;
 
-@Config
+@Configurable
 public class Turret {
     DcMotorEx turretEncoder;
 
-    public volatile static double K_p = 1;
-    public volatile static double acceptableAngleError = 2;
-    public volatile static double fullPowerThreshold = 100;
+    public static double K_p = 1;
+    public static double acceptableAngleError = 2;
+    public static double fullPowerThreshold = 100;
 
-    public volatile static double minPowerThreshold = 0.1;
+    public static double minPowerThreshold = 0.12;
     public double angleGoal = 0;
     private static final double encoderTicksPerDegree = (8192 * 2.75 * 2.75) / 360.0;
 
-    public volatile static int aimSwapThreshold = 14;
+    public static int aimSwapThreshold = 2;
     public HiveSides hiveSide = HiveSides.AUDIENCE;
     private Pose[] aimPoses = new Pose[2];
     private CRServo turretServoOne;
@@ -89,7 +90,7 @@ public class Turret {
         double deltaDeg = desiredAngleDeg - currentAngleDeg;
 
         deltaDeg = ((deltaDeg + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
-//        angleGoal = currentAngleDeg + deltaDeg;
+        //angleGoal = currentAngleDeg + deltaDeg;
 
         angleGoal = Math.toDegrees(relativeAngleRad);
     }
@@ -128,7 +129,7 @@ public class Turret {
             } else {
                 adjustedPower = power / fullPowerThreshold;
             }
-            if (adjustedPower < minPowerThreshold) {
+            if (Math.abs(adjustedPower) < minPowerThreshold) {
                 adjustedPower = minPowerThreshold * (Math.abs(power) / power);
             }
             moveServos(adjustedPower);

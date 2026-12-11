@@ -9,6 +9,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.navmodel.ModelMove;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.BeamBrake;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
@@ -37,7 +38,7 @@ public class IntegratedOpModeRed extends OpMode {
     public FullIntakeHandler fullIntakeHandler;
     public BeamBrake beamBrake;
     public Turret turret;
-    public Follower follower;
+    public ModelMove follower;
     public Pose startPose;
     public PoseFactory poseFactory;
     public TelemetryManager panelsTelemetry;
@@ -80,11 +81,14 @@ public class IntegratedOpModeRed extends OpMode {
 
         poseFactory = PoseFactory.degrees();
 
-        follower = Constants.create(hardwareMap);
-        startPose = poseFactory.of(48 + (12.25 / 2), 15.5 / 2, 90);
-        follower.setPose(startPose);
+//        follower = Constants.create(hardwareMap);
+        follower = new ModelMove(this, 48 + (12.25 / 2), 15.5 / 2, 90);
+//        startPose = poseFactory.of(48 + (12.25 / 2), 15.5 / 2, 90);
 
-        drivetrain.setAngleAdjustment(startPose.heading());
+
+        //follower.setPose(startPose);
+
+        drivetrain.setAngleAdjustment(follower.headingDeg());
 
         panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
         panelsTelemetry.debug("initialized");
@@ -160,7 +164,8 @@ public class IntegratedOpModeRed extends OpMode {
             flowerRobber.toggleState();
         }
 
-        double[] turretState = turret.updateTurret(follower.pose());
+        follower.update();
+        double[] turretState = turret.updateTurret(poseFactory.of(follower.x(), follower.y(), follower.headingDeg()));
 
         ShooterGate.GateStates gateState = shooterGate.getGateState();
 
@@ -177,8 +182,12 @@ public class IntegratedOpModeRed extends OpMode {
         panelsTelemetry.debug("Shooter F: ", Shooter.F);
         panelsTelemetry.debug("Beam State: ", beamBrake.lastState);
         panelsTelemetry.debug("Ball Count: ", beamBrake.ballCount);
+        panelsTelemetry.debug("Follower x: ", follower.x());
+        panelsTelemetry.debug("Follower y: ", follower.y());
+        panelsTelemetry.debug("Aim Side: ", turret.hiveSide);
         panelsTelemetry.addData("Turret Power", turretState[0]);
         panelsTelemetry.addData("Turret Error", turretState[1]);
+        panelsTelemetry.addData("Turret Angle Goal", turret.angleGoal);
         panelsTelemetry.addData("Shooter Error", velocityGoal - shooter.getMotorVelocity());
         panelsTelemetry.addData("Requested V", velocityGoal);
         panelsTelemetry.addData("Actual", shooter.getMotorVelocity());
