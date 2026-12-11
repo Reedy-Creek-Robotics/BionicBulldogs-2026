@@ -17,12 +17,14 @@ public class Transfer {
 
     TransferStates currentState;
     public DcMotorEx transferMotor;
+    public boolean allowSetIn;
     public void init(HardwareMap hardwareMap){
         transferMotor = hardwareMap.get(DcMotorEx.class, "transferMotor");
         transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         transferMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         transferMotor.setPower(0.0);
         currentState = TransferStates.STOP;
+        allowSetIn = true;
     }
 
     public void setModeIn(){
@@ -60,5 +62,9 @@ public class Transfer {
         else{
             setModeOut();
         }
+    }
+
+    public void setAllowSetIn(boolean newState) {
+        allowSetIn = newState;
     }
 }
