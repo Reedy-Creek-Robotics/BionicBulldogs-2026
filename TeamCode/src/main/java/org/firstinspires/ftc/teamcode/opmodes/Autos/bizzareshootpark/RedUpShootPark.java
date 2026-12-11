@@ -45,5 +45,8 @@ public class RedUpShootPark extends LinearOpMode {
                 .at(1, () -> robber.setEND())                    // 100% of the way to 2
                 .driveTo(12, 93.5, 90, show);               // 2
         move.sleepAndHold(30000, show); // hold for 30 seconds to end the opmode
+        blackboard.put("x-position", move.x());
+        blackboard.put("y-position", move.y());
+        blackboard.put("heading", move.headingDeg());
     }
 }

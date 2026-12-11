@@ -44,6 +44,8 @@ public class BlueDownShootPark extends LinearOpMode {
         gate.close();
         robber.setEND();
         move.sleepAndHold(30000, show); // hold for 30 seconds to end the opmode
-
+        blackboard.put("x-position", move.x());
+        blackboard.put("y-position", move.y());
+        blackboard.put("heading", move.headingDeg());
     }
 }
