@@ -13,6 +13,7 @@ public class Drivetrain {
     public DcMotor frontLeftMotor, backLeftMotor, frontRightMotor, backRightMotor;
 //    public IMU imu;
     public GoBildaPinpointDriver pinpoint;
+    public double angleAdjustment;
 
     public void init(HardwareMap hwMap){
         frontLeftMotor = hwMap.get(DcMotor.class, "front_left_motor");
@@ -29,6 +30,8 @@ public class Drivetrain {
         frontRightMotor.setPower(0.0);
         backRightMotor.setZeroPowerBehavior(breakBehavior);
         backRightMotor.setPower(0.0);
+
+        angleAdjustment = 0;
 
         frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -93,7 +96,7 @@ public class Drivetrain {
         double theta = Math.atan2(forward, strafe);
         double r = Math.hypot(strafe, forward);
         pinpoint.update();
-        double currentHeading = pinpoint.getHeading(AngleUnit.RADIANS);
+        double currentHeading = pinpoint.getHeading(AngleUnit.RADIANS) - angleAdjustment;
 //        double currentHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
         theta = AngleUnit.normalizeRadians(theta - currentHeading);
@@ -102,5 +105,9 @@ public class Drivetrain {
         double newStrafe = r * Math.cos(theta);
 
         drive(newForward, newStrafe, rotate);
+    }
+
+    public void setAngleAdjustment(double newAdjust) {
+        angleAdjustment = newAdjust;
     }
 }

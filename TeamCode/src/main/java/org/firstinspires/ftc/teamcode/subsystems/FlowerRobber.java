@@ -18,7 +18,7 @@ public class FlowerRobber {
 
     public static double leftUp = 0.87;
     public static double leftDown = 0.47;
-    public static double leftEnd = 0.97;
+    public static double leftEnd = 0.03;
     public static double rightUp = 0.1;
     public static double rightDown = 0.5;
     public static double rightEnd = 0.0;

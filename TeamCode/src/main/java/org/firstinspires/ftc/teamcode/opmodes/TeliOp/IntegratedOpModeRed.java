@@ -5,6 +5,7 @@ import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -37,6 +38,7 @@ public class IntegratedOpModeRed extends OpMode {
     public BeamBrake beamBrake;
     public Turret turret;
     public Follower follower;
+    public Pose startPose;
     public PoseFactory poseFactory;
     public TelemetryManager panelsTelemetry;
 
@@ -79,7 +81,10 @@ public class IntegratedOpModeRed extends OpMode {
         poseFactory = PoseFactory.degrees();
 
         follower = Constants.create(hardwareMap);
-        follower.setPose(poseFactory.of(48 + (12.25 / 2), 15.5 / 2, 90));
+        startPose = poseFactory.of(48 + (12.25 / 2), 15.5 / 2, 90);
+        follower.setPose(startPose);
+
+        drivetrain.setAngleAdjustment(startPose.heading());
 
         panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
         panelsTelemetry.debug("initialized");
