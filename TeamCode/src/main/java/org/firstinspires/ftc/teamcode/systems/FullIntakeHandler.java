@@ -10,14 +10,18 @@ import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 @Configurable
 public class FullIntakeHandler {
     /*
-    This class is used to easily handle the intake and transfer in TeliOp.
+    This class is used to easily handle the intake and transfer in TeliOp while considering the beam break.
      */
 
     public Intake intake;
     public Transfer transfer;
+    // Used to track how long we have been outakeing for.
     public ElapsedTime fullEjectTimeTracker;
+    // Decides if the eject time should be checked
     public boolean checkEjectTime;
-    public static double fullEjectTime = 0.25;
+    // Time that needs to pass for the bot to reset the ball count
+    public static double fullEjectTime = 0.25; // (In seconds)
+    // Holds if the timer for outtaking has been set so it is not reset every loop
     public boolean timerSet;
 
     public void init(Intake intakeIn, Transfer transferIn) {

@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.subsystems.BeamBrake;
+import org.firstinspires.ftc.teamcode.subsystems.BlackBoard;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.FlowerRobber;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
@@ -66,6 +67,8 @@ public class IntegratedOpModeFineControl extends OpMode {
         beamBrake.init(hardwareMap);
 
         flowerStart = true;
+
+        drivetrain.setPinpointHeading(BlackBoard.botHeading);
 
         panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
         panelsTelemetry.debug("initialized");
@@ -149,6 +152,7 @@ public class IntegratedOpModeFineControl extends OpMode {
         panelsTelemetry.debug("Requested Shooter Vel: ", velocityGoal);
         panelsTelemetry.debug("Actual Shooter Vel: ", shooter.getMotorVelocity());
         panelsTelemetry.debug("Heading: ", drivetrain.getPinpointHeading());
+        panelsTelemetry.debug("Blackboard Heading: ", BlackBoard.botHeading);
         panelsTelemetry.debug("Flower Intake: ", flowerRobber.getState());
         panelsTelemetry.debug("Shooter P: ", Shooter.P);
         panelsTelemetry.debug("Shooter I: ", Shooter.I);

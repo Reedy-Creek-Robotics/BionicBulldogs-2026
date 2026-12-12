@@ -8,6 +8,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 //import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 public class Drivetrain {
     public DcMotor frontLeftMotor, backLeftMotor, frontRightMotor, backRightMotor;
@@ -88,7 +90,9 @@ public class Drivetrain {
     }
 
     public void setPinpointHeading(double givenHeading){
-        pinpoint.setHeading(givenHeading, AngleUnit.DEGREES);
+        pinpoint.update();
+        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0.0, 0.0, AngleUnit.DEGREES, givenHeading));
+//        pinpoint.setHeading(givenHeading, AngleUnit.DEGREES);
         pinpoint.update();
     }
 

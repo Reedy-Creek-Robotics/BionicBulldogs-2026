@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.systems;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 
+@Deprecated
 public class BallDragging {
     Intake intake;
     Transfer transfer;

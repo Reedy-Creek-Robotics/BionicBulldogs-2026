@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.navmodel.ModelMove;
+import org.firstinspires.ftc.teamcode.subsystems.BlackBoard;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
@@ -27,9 +28,10 @@ public class BlueUpShootPark extends LinearOpMode {
         FlowerRobber robber = new FlowerRobber();
         robber.init(hardwareMap);                                 // up
         Runnable show = () -> {
-            blackboard.put("x-position", move.x());
-            blackboard.put("y-position", move.y());
-            blackboard.put("heading", move.headingDeg());
+//            blackboard.put("x-position", move.x());
+//            blackboard.put("y-position", move.y());
+//            blackboard.put("heading", move.headingDeg());
+            BlackBoard.setPos(move.x(), move.y(), move.headingDeg());
             move.addTelemetry();
             telemetry.update();
         };
@@ -51,9 +53,10 @@ public class BlueUpShootPark extends LinearOpMode {
                 .at(0, () -> shooter.setVel(0))            // 0% of the way to 2
                 .at(1, () -> robber.setEND())                    // 100% of the way to 2
                 .driveTo(132, 50.5, 270, show);             // 2
-        blackboard.put("x-position", move.x());
-        blackboard.put("y-position", move.y());
-        blackboard.put("heading", move.headingDeg());
+//        blackboard.put("x-position", move.x());
+//        blackboard.put("y-position", move.y());
+//        blackboard.put("heading", move.headingDeg());
+        BlackBoard.setPos(move.x(), move.y(), move.headingDeg());
         move.sleepAndHold(30000, show); // hold for 30 seconds to end the opmode
 
     }

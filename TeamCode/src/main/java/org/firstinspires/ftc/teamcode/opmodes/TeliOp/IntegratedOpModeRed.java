@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.navmodel.ModelMove;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.BeamBrake;
+import org.firstinspires.ftc.teamcode.subsystems.BlackBoard;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.FlowerRobber;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
@@ -88,9 +89,10 @@ public class IntegratedOpModeRed extends OpMode {
 //        follower = Constants.create(hardwareMap);
 //        follower = new ModelMove(this, 48 + (12.25 / 2), 15.5 / 2, 90);
 //        startPose = poseFactory.of(48 + (12.25 / 2), 15.5 / 2, 90);
+
         xPosition = (double) blackboard.getOrDefault("x-position", 48 + (12.25 / 2));
         yPosition = (double) blackboard.getOrDefault("y-position", 15.5 / 2);
-        heading = (double) blackboard.getOrDefault("heading", 90.0);
+        heading = (double) blackboard.getOrDefault("heading", 270);
         follower = new ModelMove(this, xPosition, yPosition, heading);
 
 

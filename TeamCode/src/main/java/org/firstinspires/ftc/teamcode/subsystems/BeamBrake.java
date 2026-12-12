@@ -49,10 +49,14 @@ public class BeamBrake {
      */
 
     public DigitalChannel beamBreak;
-    public boolean lastState;
-    public int ballCount = 0;
-    public static double firstBallWaitTime = 300; // time waited between when the first ball is detected and when the transfer stops
     public ElapsedTime elapsedTime;
+
+    // Stores the state the beam break was in on the previous update loop. Used for edge detection
+    public boolean lastState;
+    // Used to ... count balls (WOW OH MY)
+    public int ballCount = 0;
+    // Time waited between when the first ball is detected and when the transfer stops
+    public static double firstBallWaitTime = 300; // (In ms)
 
     public void init(HardwareMap hardwareMap) {
         beamBreak = hardwareMap.get(DigitalChannel.class, "beamBreak");
@@ -62,18 +66,26 @@ public class BeamBrake {
     }
 
     public boolean loop(boolean countDown) {
+        // Storing the current state of the beam break
         boolean currentState = beamBreak.getState();
+
+        // If a ball is detected and there was not one detected last update. Does edge detection
         if (!lastState && currentState) {
+            // Checking if the bot should de-increment (used for outtake)
             if (countDown) {
                 ballCount = ballCount - 1;
             } else {
                 ballCount = ballCount + 1;
             }
+
+            // If this detection is of the first ball than reset the timer so the timer can be used for turning off the transfer.
             if (ballCount == 1) {
                 elapsedTime.reset();
             }
         }
+        // Updating the last state to prep for the next loop
         lastState = currentState;
+        // Returning for telemetry.
         return currentState;
     }
 
@@ -81,6 +93,7 @@ public class BeamBrake {
         ballCount = 0;
     }
 
+    // Checks if the transfer should be turned off and returns the answer
     public boolean firstBallSet() {
         return elapsedTime.milliseconds() >= firstBallWaitTime;
     }
