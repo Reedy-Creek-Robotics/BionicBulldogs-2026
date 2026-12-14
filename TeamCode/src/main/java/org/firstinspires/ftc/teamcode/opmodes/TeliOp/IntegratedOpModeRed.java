@@ -90,15 +90,10 @@ public class IntegratedOpModeRed extends OpMode {
 //        follower = new ModelMove(this, 48 + (12.25 / 2), 15.5 / 2, 90);
 //        startPose = poseFactory.of(48 + (12.25 / 2), 15.5 / 2, 90);
 
-        xPosition = (double) blackboard.getOrDefault("x-position", 48 + (12.25 / 2));
-        yPosition = (double) blackboard.getOrDefault("y-position", 15.5 / 2);
-        heading = (double) blackboard.getOrDefault("heading", 270);
+        xPosition = BlackBoard.xPos != 0.0 ? BlackBoard.xPos : 48 + (12.25 / 2);
+        yPosition = BlackBoard.yPos != 0.0 ? BlackBoard.yPos : 15.5 / 2;
+        heading = BlackBoard.botHeading != 0.0 ? BlackBoard.botHeading : 270;
         follower = new ModelMove(this, xPosition, yPosition, heading);
-
-
-
-
-        //follower.setPose(startPose);
 
         drivetrain.setAngleAdjustment(follower.headingDeg());
 
