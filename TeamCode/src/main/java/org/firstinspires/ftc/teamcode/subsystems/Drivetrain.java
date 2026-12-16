@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import android.util.Log;
+
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 //import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -53,7 +55,7 @@ public class Drivetrain {
 //        imu.initialize(new IMU.Parameters(RevOrientation));
 //        imu.resetYaw();
         pinpoint = hwMap.get(GoBildaPinpointDriver.class, "pinpoint");
-        // pinpoint.resetPosAndIMU();
+        pinpoint.resetPosAndIMU();
     }
 
     public void drive(double forward, double strafe, double rotate ) {
@@ -90,17 +92,16 @@ public class Drivetrain {
     }
 
     public void setPinpointHeading(double givenHeading){
-        pinpoint.update();
-        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0.0, 0.0, AngleUnit.DEGREES, givenHeading));
-//        pinpoint.setHeading(givenHeading, AngleUnit.DEGREES);
-        pinpoint.update();
+        //pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0.0, 0.0, AngleUnit.DEGREES, givenHeading));
+        pinpoint.setHeading(givenHeading, AngleUnit.DEGREES);
+        Log.d("Thing Happened", "pinpoint heading was set");
     }
 
     public void driveFieldRelative(double forward, double strafe, double rotate){
         double theta = Math.atan2(forward, strafe);
         double r = Math.hypot(strafe, forward);
         pinpoint.update();
-        double currentHeading = pinpoint.getHeading(AngleUnit.RADIANS) - angleAdjustment;
+        double currentHeading = pinpoint.getHeading(AngleUnit.RADIANS) + angleAdjustment;
 //        double currentHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
         theta = AngleUnit.normalizeRadians(theta - currentHeading);

@@ -80,6 +80,9 @@ public class IntegratedOpModeFineControl extends OpMode {
         if(flowerStart){
             flowerRobber.init(hardwareMap);
             flowerStart = false;
+
+            drivetrain.setAngleAdjustment(BlackBoard.botHeading);
+            drivetrain.setPinpointHeading(BlackBoard.botHeading);
         }
         //drivetrain
         double leftStickX = -gamepad1.left_stick_x;
