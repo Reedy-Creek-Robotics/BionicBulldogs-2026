@@ -101,10 +101,10 @@ public class Drivetrain {
         double theta = Math.atan2(forward, strafe);
         double r = Math.hypot(strafe, forward);
         pinpoint.update();
-        double currentHeading = pinpoint.getHeading(AngleUnit.RADIANS) + angleAdjustment;
+        double currentHeading = pinpoint.getHeading(AngleUnit.RADIANS); //- angleAdjustment;
 //        double currentHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
-        theta = AngleUnit.normalizeRadians(theta - currentHeading);
+        theta = AngleUnit.normalizeRadians(theta - currentHeading - Math.toRadians(angleAdjustment));
 
         double newForward = r * Math.sin(theta);
         double newStrafe = r * Math.cos(theta);

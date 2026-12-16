@@ -163,6 +163,7 @@ public class IntegratedOpModeFineControl extends OpMode {
         panelsTelemetry.debug("Shooter F: ", Shooter.F);
         panelsTelemetry.debug("Beam State: ", beamBrake.lastState);
         panelsTelemetry.debug("Ball Count: ", beamBrake.ballCount);
+        panelsTelemetry.debug("Angle Adjust: ", drivetrain.angleAdjustment);
         panelsTelemetry.addData("Shooter Error", velocityGoal - shooter.getMotorVelocity());
         panelsTelemetry.addData("Requested V", velocityGoal);
         panelsTelemetry.addData("Actual", shooter.getMotorVelocity());
