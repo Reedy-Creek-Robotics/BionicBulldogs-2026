@@ -33,6 +33,7 @@ public class NBBlueUpShootPark extends LinearOpMode {
         gate.init(hardwareMap);                                   // closed; nothing calls gate.updateLoop(), so it stays as set
         FlowerRobber robber = new FlowerRobber();
         robber.init(hardwareMap);                                 // up
+        BlackBoard.setIsRed(false);
         waitForStart();
 
         int step = -1;                 // the ROUTE row of the point the robot is at (-1: the start)

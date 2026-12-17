@@ -35,7 +35,7 @@ public class Drivetrain {
         backRightMotor.setZeroPowerBehavior(breakBehavior);
         backRightMotor.setPower(0.0);
 
-        angleAdjustment = 0;
+        angleAdjustment = 90.0;
 
         frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -104,7 +104,7 @@ public class Drivetrain {
         double currentHeading = pinpoint.getHeading(AngleUnit.RADIANS); //- angleAdjustment;
 //        double currentHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
-        theta = AngleUnit.normalizeRadians(theta - currentHeading - Math.toRadians(angleAdjustment));
+        theta = AngleUnit.normalizeRadians(theta - currentHeading + Math.toRadians(angleAdjustment));
 
         double newForward = r * Math.sin(theta);
         double newStrafe = r * Math.cos(theta);
@@ -113,6 +113,6 @@ public class Drivetrain {
     }
 
     public void setAngleAdjustment(double newAdjust) {
-        angleAdjustment = newAdjust;
+        //angleAdjustment = newAdjust;
     }
 }
