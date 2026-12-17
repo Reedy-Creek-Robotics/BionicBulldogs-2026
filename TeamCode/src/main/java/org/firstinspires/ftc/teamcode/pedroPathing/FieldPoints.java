@@ -5,20 +5,23 @@ import static org.firstinspires.ftc.teamcode.pedroPathing.FieldPoints.HivePositi
 import static org.firstinspires.ftc.teamcode.robot.BotDimensions.botXSize;
 import static org.firstinspires.ftc.teamcode.robot.BotDimensions.botYSize;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.robot.BotDimensions;
 
+@Configurable
 public class FieldPoints {
     public static final PoseFactory poseFactory = PoseFactory.degrees();
     public static class GeneralConstants {
         public static final double tileSize = 24;
     }
     public static class HivePositions {
+        public static double hiveAimAdjust = 0.0;
         public static final double spaceFromCenterToGoalsX = 25.5 / 2; // space between hives / 2
-        public static final double spaceFromCenterToGoalsY = Math.cos(Math.toRadians(30)) * 15.44;
+        public static final double spaceFromCenterToGoalsY = (Math.cos(Math.toRadians(30)) * (42.91 / 2)) - hiveAimAdjust;
         public static final Pose redUp = poseFactory.of((72 - spaceFromCenterToGoalsX), (72 - spaceFromCenterToGoalsY),0);
         public static final Pose redDown = poseFactory.of((72 - spaceFromCenterToGoalsX), (72 + spaceFromCenterToGoalsY),0);
         public static final Pose blueUp = poseFactory.of((72 + spaceFromCenterToGoalsX), (72 - spaceFromCenterToGoalsY),0);

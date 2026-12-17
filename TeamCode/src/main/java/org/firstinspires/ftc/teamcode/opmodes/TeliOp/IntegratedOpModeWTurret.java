@@ -4,13 +4,11 @@ import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.api.PoseFactory;
-import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.navmodel.ModelMove;
-import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.BeamBrake;
 import org.firstinspires.ftc.teamcode.subsystems.BlackBoard;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
@@ -24,8 +22,8 @@ import org.firstinspires.ftc.teamcode.systems.BallDragging;
 import org.firstinspires.ftc.teamcode.systems.FullIntakeHandler;
 
 @Configurable
-@TeleOp(name = "IntegratedOpRed")
-public class IntegratedOpModeRed extends OpMode {
+@TeleOp(name = "Integrated Op With Turret")
+public class IntegratedOpModeWTurret extends OpMode {
     Drivetrain drivetrain;
     Intake intake;
     public Shooter shooter;
@@ -90,9 +88,15 @@ public class IntegratedOpModeRed extends OpMode {
 //        follower = new ModelMove(this, 48 + (12.25 / 2), 15.5 / 2, 90);
 //        startPose = poseFactory.of(48 + (12.25 / 2), 15.5 / 2, 90);
 
-        xPosition = BlackBoard.xPos != 0.0 ? BlackBoard.xPos : 48 + (12.25 / 2);
-        yPosition = BlackBoard.yPos != 0.0 ? BlackBoard.yPos : 15.5 / 2;
-        heading = BlackBoard.botHeading != 0.0 ? BlackBoard.botHeading : 270;
+        if (BlackBoard.xPos != 0.0) {
+            xPosition = BlackBoard.xPos;
+            yPosition = BlackBoard.yPos;
+            heading = BlackBoard.botHeading;
+        } else {
+            xPosition = 48 + (12.25 / 2);
+            yPosition = 15.5 / 2;
+            heading = 90.0;
+        }
         follower = new ModelMove(this, xPosition, yPosition, heading);
 
         drivetrain.setAngleAdjustment(follower.headingDeg());
@@ -110,6 +114,9 @@ public class IntegratedOpModeRed extends OpMode {
         if(flowerStart){
             flowerRobber.init(hardwareMap);
             flowerStart = false;
+
+            drivetrain.setAngleAdjustment(heading);
+            drivetrain.setPinpointHeading(heading);
         }
         //drivetrain
         double leftStickX = -gamepad1.left_stick_x;
