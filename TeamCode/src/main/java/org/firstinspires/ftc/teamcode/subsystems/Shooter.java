@@ -11,10 +11,10 @@ import com.qualcomm.robotcore.util.RobotLog;
 @Configurable
 public class Shooter {
     public DcMotorEx shooterDriveMotor;
-    public static double P = 320;
-    public static double I = 3;
+    public static double P = 400;
+    public static double I = 0.1122;
     public static double D = 0;
-    public static double F = 0;
+    public static double F = 11.2216;
 
     public void initialize(HardwareMap hwMap){
         shooterDriveMotor = hwMap.get(DcMotorEx.class, "shooterDriveMotor");
@@ -38,11 +38,17 @@ public class Shooter {
     public void incrimentF(double add) {
         F = F + add;
     }
-    public void setVel(double requestedPower){
-        shooterDriveMotor.setVelocity(requestedPower);
+    public void setVel(double requestedVel){
+        shooterDriveMotor.setVelocity(requestedVel);
     }
+
+    public void setPwr(double requestedPwr) { shooterDriveMotor.setPower(requestedPwr);}
 
     public double getMotorVelocity(){
         return shooterDriveMotor.getVelocity();
+    }
+
+    public PIDFCoefficients getPIDF() {
+        return shooterDriveMotor.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
     }
 }

@@ -7,6 +7,8 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.navmodel.ModelMove;
 import org.firstinspires.ftc.teamcode.subsystems.BeamBrake;
@@ -129,6 +131,10 @@ public class IntegratedOpModeWTurret extends OpMode {
 
         drivetrain.driveFieldRelative(leftStickX, leftStickY, rightStickX);
 
+        //take out once we are done PIDF tuning
+        shooter.shooterDriveMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(shooter.P,shooter.I,shooter.D,shooter.F));
+
+
         //intake
 //        if(gamepad1.rightBumperWasPressed()){
 //            //Uncomment the line bellow and comment everything else in the if statement to lock transfer to the intake
@@ -197,6 +203,9 @@ public class IntegratedOpModeWTurret extends OpMode {
         panelsTelemetry.debug("Shooter I: ", Shooter.I);
         panelsTelemetry.debug("Shooter D: ", Shooter.D);
         panelsTelemetry.debug("Shooter F: ", Shooter.F);
+        PIDFCoefficients PIDF = shooter.getPIDF();
+        telemetry.addData("Velocity PIDF", "P:%.3f I:%.3f D:%.3f F:%.3f",
+                PIDF.p, PIDF.i, PIDF.d, PIDF.f);
         panelsTelemetry.debug("Beam State: ", beamBrake.lastState);
         panelsTelemetry.debug("Ball Count: ", beamBrake.ballCount);
         panelsTelemetry.debug("Follower x: ", follower.x());
