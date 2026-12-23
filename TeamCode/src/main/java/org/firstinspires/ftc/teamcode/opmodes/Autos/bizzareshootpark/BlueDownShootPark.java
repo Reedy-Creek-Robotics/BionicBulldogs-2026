@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.opmodes.Autos.bizzareshootpark;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-import org.firstinspires.ftc.teamcode.navmodel.ModelMove;
+import org.firstinspires.ftc.teamcode.bizarre.ModelMove;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;

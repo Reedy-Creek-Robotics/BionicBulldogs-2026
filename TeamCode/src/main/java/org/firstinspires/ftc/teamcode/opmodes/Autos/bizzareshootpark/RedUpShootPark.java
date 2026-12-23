@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.opmodes.Autos.bizzareshootpark;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-import org.firstinspires.ftc.teamcode.navmodel.ModelMove;
+import org.firstinspires.ftc.teamcode.bizarre.ModelMove;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
@@ -33,7 +33,7 @@ public class RedUpShootPark extends LinearOpMode {
         robber.setUP();
         sleep(3000);
         move.driveTo(54.71, 12.17, 85, show);            // 1
-        move.waitUntil(() -> Math.abs(shooter.getMotorVelocity() - 1125) <= 50, 1200, show); // at 1: until the shooter is at 1125 (at most 1.2 s)
+        move.waitUntil(() -> Math.abs(shooter.getMotorVelocity() + 1125) <= 50, 1200, show); // at 1: until the shooter is at 1125 (at most 1.2 s)
         transfer.setModeIn();
         intake.setFORWARD();                                // at start
         gate.open();

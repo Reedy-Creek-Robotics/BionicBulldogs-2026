@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.navmodel;
+package org.firstinspires.ftc.teamcode.bizarre;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -21,13 +21,15 @@ public class ModelMove {
     public static final int MAX_AT = 24;
     public static final int MAX_SEQ = 64;
     public static final double DEFAULT_VIA_RADIUS = 10.0;
-    public static final double MIN_VIA_RADIUS = ModelDrive.POS_TOL;
+
+    public static final double MIN_VIA_RADIUS = 3.0;
     public static final double HOLD_POS_TOL = 3.0, HOLD_HEAD_TOL = 0.15;
     private static final int VOLTAGE_EVERY = 5;
-    private static final String[] NAMES = {NavHardware.FL, NavHardware.FR, NavHardware.BL, NavHardware.BR};
+    private static final String[] NAMES = {BizarreRobot.FL, BizarreRobot.FR, BizarreRobot.BL, BizarreRobot.BR};
 
     public final ModelDrive drive;
     public final StraightDrive straight;
+    public final HoldDrive spot;
     public final GoBildaPinpointDriver pinpoint;
     private final OpMode opMode;
     private final DcMotorEx[] motors = new DcMotorEx[4];
@@ -54,6 +56,8 @@ public class ModelMove {
     private long holdEndNs;
     private double hx, hy, hh;
     private int holdReturns;
+    private boolean pushedOff;
+    private double loopMs = Double.NaN, worstLoopMs;
     private boolean straightMove;
     private final Runnable[] seqRun = new Runnable[MAX_SEQ];
     private final BooleanSupplier[] seqWait = new BooleanSupplier[MAX_SEQ];
@@ -65,18 +69,19 @@ public class ModelMove {
     public ModelMove(OpMode opMode, double startX, double startY, double startHeadingDeg) {
         this.opMode = opMode;
         HardwareMap hw = opMode.hardwareMap;
-        motors[0] = NavHardware.driveMotor(hw, NavHardware.FL);
-        motors[1] = NavHardware.driveMotor(hw, NavHardware.FR);
-        motors[2] = NavHardware.driveMotor(hw, NavHardware.BL);
-        motors[3] = NavHardware.driveMotor(hw, NavHardware.BR);
+        motors[0] = BizarreRobot.driveMotor(hw, BizarreRobot.FL);
+        motors[1] = BizarreRobot.driveMotor(hw, BizarreRobot.FR);
+        motors[2] = BizarreRobot.driveMotor(hw, BizarreRobot.BL);
+        motors[3] = BizarreRobot.driveMotor(hw, BizarreRobot.BR);
         VoltageSensor v = null;
         for (VoltageSensor s : hw.voltageSensor) { v = s; break; }
         voltage = v;
         if (voltage != null && voltage.getVoltage() > 5.0) vbat = voltage.getVoltage();
-        pinpoint = hw.get(GoBildaPinpointDriver.class, "pinpoint");
-        NavHardware.configurePinpoint(pinpoint);
+        pinpoint = hw.get(GoBildaPinpointDriver.class, BizarreRobot.PINPOINT);
+        BizarreRobot.configurePinpoint(pinpoint);
         drive = new ModelDrive(startX > ModelDrive.LINE_X);
         straight = new StraightDrive();
+        spot = new HoldDrive();
         setPose(startX, startY, startHeadingDeg);
     }
 
@@ -247,13 +252,16 @@ public class ModelMove {
             hh = h;
         }
         holding = true;
+        spot.start();
         held = false;
         holdReturns = 0;
+        pushedOff = false;
+        worstLoopMs = 0;
         holdEndNs = System.nanoTime() + Math.max(0L, ms) * 1_000_000L;
         refused = null;
         nextTickNs = 0;
         lastTickNs = 0;
-        for (int i = 0; i < 4; i++) NavHardware.ensureDriveSetup(motors[i], NAMES[i]);
+        for (int i = 0; i < 4; i++) BizarreRobot.ensureDriveSetup(motors[i], NAMES[i]);
         powered = true;
         brake();
     }
@@ -328,7 +336,8 @@ public class ModelMove {
         if (!wasBusy) {
             nextTickNs = 0;
             lastTickNs = 0;
-            if (ok) for (int i = 0; i < 4; i++) NavHardware.ensureDriveSetup(motors[i], NAMES[i]);
+            worstLoopMs = 0;
+            if (ok) for (int i = 0; i < 4; i++) BizarreRobot.ensureDriveSetup(motors[i], NAMES[i]);
         }
         if (!ok) brake();
         return ok;
@@ -341,6 +350,11 @@ public class ModelMove {
         boolean slow = lastTickNs != 0 && now - lastTickNs > SLOW_LOOP_NS;
         long dt = ModelDrive.CONTROL_DT_NS;
         nextTickNs = (nextTickNs == 0 || now - nextTickNs >= dt) ? now + dt : nextTickNs + dt;
+        if (lastTickNs != 0) {
+            double ms = (now - lastTickNs) / 1e6;
+            loopMs = Double.isNaN(loopMs) ? ms : loopMs + 0.05 * (ms - loopMs);
+            worstLoopMs = Math.max(worstLoopMs, ms);
+        }
         lastTickNs = now;
         readPose();
         if (voltage != null && ++tick % VOLTAGE_EVERY == 0) {
@@ -351,21 +365,20 @@ public class ModelMove {
             if (now - holdEndNs >= 0) {
                 holding = false;
                 held = poseOk && !Double.isNaN(hx) && !off(hx, hy, hh);
-                if (drive.busy()) drive.stop();
+                drive.endHold();
                 brake();
                 return false;
             }
             if (!drive.busy()) {
-                if (!off(hx, hy, hh)) {
+                if (!poseOk || Double.isNaN(hx)) {
                     brake();
                     return true;
                 }
-                if (!drive.goTo(hx, hy, hh)) {
+                if (!drive.hold(hx, hy, hh)) {
                     hx = hy = hh = Double.NaN;
                     brake();
                     return true;
                 }
-                holdReturns++;
             }
         }
         if (straight.busy()) return updateStraight(slow);
@@ -376,6 +389,7 @@ public class ModelMove {
         if (slow) slowLoops++;
         if (slow || (enable != null && !enable.getAsBoolean())) {
             drive.pause();
+            spot.pause();
             brake();
             return true;
         }
@@ -387,12 +401,26 @@ public class ModelMove {
             dropActions();
         }
         if (acts > 0 && poseOk) runActions(measureProgress());
+        if (holding) {
+            boolean out = drive.distanceToGoal() > ModelDrive.DONE_GUARD_POS || drive.headingErrorToGoal() > ModelDrive.DONE_GUARD_HEAD;
+            if (out && !pushedOff) holdReturns++;
+            pushedOff = out;
+            double[] push = null;
+            if (poseOk) push = spot.update(hx - x, hy - y, hh - h, h, vx, vy, w, drive.maxPower());
+            else spot.pause();
+            if (push != null) {
+                ModelDrive.wheelPowers(push, wheels);
+                for (int i = 0; i < 4; i++) motors[i].setPower(wheels[i]);
+                powered = true;
+                return true;
+            }
+        }
         if (!drive.busy()) {
             brake();
             runActions(Double.POSITIVE_INFINITY);
             return holding;
         }
-        ModelDrive.wheelPowers(c, vbat, wheels);
+        drive.pathWheelPowers(c, wheels);
         for (int i = 0; i < 4; i++) motors[i].setPower(wheels[i]);
         powered = true;
         return true;
@@ -414,7 +442,7 @@ public class ModelMove {
             else runActions(Double.POSITIVE_INFINITY);
             return false;
         }
-        ModelDrive.wheelPowers(c, vbat, wheels);
+        ModelDrive.wheelPowers(c, wheels);
         for (int i = 0; i < 4; i++) motors[i].setPower(wheels[i]);
         powered = true;
         return true;
@@ -457,6 +485,8 @@ public class ModelMove {
     }
 
     public void setMaxPower(double power) { drive.setMaxPower(power); }
+
+    public void setHoldFirmness(double firmness) { spot.setFirmness(firmness); }
 
     public void setBlueAlliance(boolean blue) {
         drive.setBlueAlliance(blue);
@@ -501,6 +531,10 @@ public class ModelMove {
 
     public int slowLoops() { return slowLoops; }
 
+    public double loopMs() { return loopMs; }
+
+    public double worstLoopMs() { return worstLoopMs; }
+
     public double progress() { return progress; }
 
     public void addTelemetry() {
@@ -510,8 +544,8 @@ public class ModelMove {
             return;
         }
         ModelDrive.Status s = drive.status();
-        if (holding) t.addData("Hold", Double.isNaN(hx) ? "no pose: braking" : String.format("(%.1f, %.1f) %.0f deg  %.1f s left, %d returns",
-                hx, hy, Math.toDegrees(hh), Math.max(0L, holdEndNs - System.nanoTime()) / 1e9, holdReturns));
+        if (holding) t.addData("Hold", Double.isNaN(hx) ? "no pose: braking" : String.format("(%.1f, %.1f) %.0f deg  %.1f s left, %d returns, firmness %.2f",
+                hx, hy, Math.toDegrees(hh), Math.max(0L, holdEndNs - System.nanoTime()) / 1e9, holdReturns, spot.firmness()));
         String how = s != ModelDrive.Status.ARRIVED || !ModelDrive.DONE_OUTPUT ? ""
                 : drive.doneByModel() ? "  (model said done)" : "  (settled)";
         t.addData("Move", s == ModelDrive.Status.UNREACHABLE && refused != null ? "UNREACHABLE: " + refused
@@ -522,6 +556,7 @@ public class ModelMove {
                 Math.toDegrees(drive.goalHeading()), legs > 0 ? String.format("  (point %d of %d)", leg + 1, legs + 1) : "");
         t.addData("Pose", "(%.1f, %.1f) %.0f deg%s", x, y, Math.toDegrees(h), poseOk ? "" : "  PINPOINT NOT READY");
         t.addData("To go", "%.1f in, %.1f deg", drive.distanceToGoal(), Math.toDegrees(drive.headingErrorToGoal()));
+        t.addData("Control loop", "%.0f ms, worst %.0f (want %.0f)", loopMs, worstLoopMs, 1000 * ModelDrive.CONTROL_DT);
         t.addData("Alliance / battery / slow loops", "%s / %.2f V / %d", drive.isBlue() ? "BLUE" : "RED", vbat, slowLoops);
     }
 
