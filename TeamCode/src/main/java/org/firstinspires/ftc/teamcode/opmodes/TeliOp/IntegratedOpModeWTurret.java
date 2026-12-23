@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
-import org.firstinspires.ftc.teamcode.navmodel.ModelMove;
+import org.firstinspires.ftc.teamcode.bizarre.ModelMove;
 import org.firstinspires.ftc.teamcode.subsystems.BeamBrake;
 import org.firstinspires.ftc.teamcode.subsystems.BlackBoard;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;

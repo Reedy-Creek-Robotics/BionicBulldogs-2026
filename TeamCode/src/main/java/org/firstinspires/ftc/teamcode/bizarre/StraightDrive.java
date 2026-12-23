@@ -1,10 +1,11 @@
-package org.firstinspires.ftc.teamcode.navmodel;
+package org.firstinspires.ftc.teamcode.bizarre;
 
 public final class StraightDrive {
     public static final double CONTROL_DT = 0.02;
     public static final double POS_TOL = 0.5, HEAD_TOL = 0.035, SPEED_TOL = 2.0, YAW_TOL = 0.2;
     public static final int SETTLE_TICKS = 5;
-    public static final double V_FULL = 80.0, W_FULL = 9.0;
+    public static final double V_FULL = 86.8;
+    public static final double W_FULL = 9.37;
     public static final double DECEL = 70.0, ALPHA = 12.0;
     public static final double STOP_IN = 0.25, STOP_RAD = 0.015;
     public static final double KV = 0.04, KWV = 0.10;
