@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import android.util.Log;
+
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 //import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -8,11 +10,14 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 //import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 public class Drivetrain {
     public DcMotor frontLeftMotor, backLeftMotor, frontRightMotor, backRightMotor;
 //    public IMU imu;
     public GoBildaPinpointDriver pinpoint;
+    public double angleAdjustment;
 
     public void init(HardwareMap hwMap){
         frontLeftMotor = hwMap.get(DcMotor.class, "front_left_motor");
@@ -29,6 +34,8 @@ public class Drivetrain {
         frontRightMotor.setPower(0.0);
         backRightMotor.setZeroPowerBehavior(breakBehavior);
         backRightMotor.setPower(0.0);
+
+        angleAdjustment = 90.0;
 
         frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -85,22 +92,27 @@ public class Drivetrain {
     }
 
     public void setPinpointHeading(double givenHeading){
+        //pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0.0, 0.0, AngleUnit.DEGREES, givenHeading));
         pinpoint.setHeading(givenHeading, AngleUnit.DEGREES);
-        pinpoint.update();
+        Log.d("Thing Happened", "pinpoint heading was set");
     }
 
     public void driveFieldRelative(double forward, double strafe, double rotate){
         double theta = Math.atan2(forward, strafe);
         double r = Math.hypot(strafe, forward);
         pinpoint.update();
-        double currentHeading = pinpoint.getHeading(AngleUnit.RADIANS);
+        double currentHeading = pinpoint.getHeading(AngleUnit.RADIANS); //- angleAdjustment;
 //        double currentHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
-        theta = AngleUnit.normalizeRadians(theta - currentHeading);
+        theta = AngleUnit.normalizeRadians(theta - currentHeading + Math.toRadians(angleAdjustment));
 
         double newForward = r * Math.sin(theta);
         double newStrafe = r * Math.cos(theta);
 
         drive(newForward, newStrafe, rotate);
+    }
+
+    public void setAngleAdjustment(double newAdjust) {
+        //angleAdjustment = newAdjust;
     }
 }

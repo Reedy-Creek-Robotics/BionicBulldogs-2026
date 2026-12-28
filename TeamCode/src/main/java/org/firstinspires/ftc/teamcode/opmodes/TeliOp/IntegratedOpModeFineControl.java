@@ -7,12 +7,14 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.subsystems.BeamBrake;
+import org.firstinspires.ftc.teamcode.subsystems.BlackBoard;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.FlowerRobber;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterGate;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
+import org.firstinspires.ftc.teamcode.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.systems.BallDragging;
 import org.firstinspires.ftc.teamcode.systems.FullIntakeHandler;
 
@@ -31,7 +33,6 @@ public class IntegratedOpModeFineControl extends OpMode {
     public BallDragging ballDragging;
     public FullIntakeHandler fullIntakeHandler;
     public BeamBrake beamBrake;
-
     public TelemetryManager panelsTelemetry;
 
     public void init() {
@@ -67,6 +68,8 @@ public class IntegratedOpModeFineControl extends OpMode {
 
         flowerStart = true;
 
+        drivetrain.setPinpointHeading(BlackBoard.botHeading);
+
         panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
         panelsTelemetry.debug("initialized");
         panelsTelemetry.update(telemetry);
@@ -77,6 +80,9 @@ public class IntegratedOpModeFineControl extends OpMode {
         if(flowerStart){
             flowerRobber.init(hardwareMap);
             flowerStart = false;
+
+            drivetrain.setAngleAdjustment(BlackBoard.botHeading);
+            drivetrain.setPinpointHeading(BlackBoard.botHeading);
         }
         //drivetrain
         double leftStickX = -gamepad1.left_stick_x;
@@ -149,6 +155,7 @@ public class IntegratedOpModeFineControl extends OpMode {
         panelsTelemetry.debug("Requested Shooter Vel: ", velocityGoal);
         panelsTelemetry.debug("Actual Shooter Vel: ", shooter.getMotorVelocity());
         panelsTelemetry.debug("Heading: ", drivetrain.getPinpointHeading());
+        panelsTelemetry.debug("Blackboard Heading: ", BlackBoard.botHeading);
         panelsTelemetry.debug("Flower Intake: ", flowerRobber.getState());
         panelsTelemetry.debug("Shooter P: ", Shooter.P);
         panelsTelemetry.debug("Shooter I: ", Shooter.I);
@@ -156,7 +163,8 @@ public class IntegratedOpModeFineControl extends OpMode {
         panelsTelemetry.debug("Shooter F: ", Shooter.F);
         panelsTelemetry.debug("Beam State: ", beamBrake.lastState);
         panelsTelemetry.debug("Ball Count: ", beamBrake.ballCount);
-        panelsTelemetry.addData("Error", velocityGoal - shooter.getMotorVelocity());
+        panelsTelemetry.debug("Angle Adjust: ", drivetrain.angleAdjustment);
+        panelsTelemetry.addData("Shooter Error", velocityGoal - shooter.getMotorVelocity());
         panelsTelemetry.addData("Requested V", velocityGoal);
         panelsTelemetry.addData("Actual", shooter.getMotorVelocity());
         panelsTelemetry.update(telemetry);
