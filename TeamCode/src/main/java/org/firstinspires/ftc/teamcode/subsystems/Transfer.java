@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 @Configurable
 public class Transfer {
-    public static double POWER = 0.9;
+    public static double POWER = 0.7;
 
     public enum TransferStates{
         INTAKE,

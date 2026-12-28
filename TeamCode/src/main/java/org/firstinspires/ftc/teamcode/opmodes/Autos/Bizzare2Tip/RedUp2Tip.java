@@ -22,7 +22,7 @@ public class RedUp2Tip extends LinearOpMode {
     /** x (in), y (in), heading (deg; NaN keeps the current one), wait before the move (ms), intermediate point radius (in; 0: a stop), 1: hold the position through that wait; power: 0 for a model move, > 0 for a straight move without the model (then x, y, heading are forward, left (in) and turn (deg)). */
     private static final double[][] ROUTE = {
             {0, 0, 0, 2000, 0, 1, 0.6},                         // 1: straight, no move
-            {22.5, 0, 0, 500, 0, 0, 0.5},                       // 2: straight, forward 22.5 in
+            {22.5, 0, 0, 500, 0, 0, 0.2},                       // 2: straight, forward 22.5 in
             {48.6, 120, 90, 500, 0, 0, 0},                      // 3
             {8.73, 0, 0, 500, 0, 0, 0.6},                       // 4: straight, forward 8.73 in
             {12, 122.5, Double.NaN, 1500, 0, 0, 0}              // 5
@@ -122,8 +122,8 @@ public class RedUp2Tip extends LinearOpMode {
                             move.then(() -> gate.close());
                             break;
                         case 2:       // 3
-                            move.then(() -> shooter.setVel(-1120));
-                            move.thenWait(() -> Math.abs(shooter.getMotorVelocity() + 1120) <= 10, 1500); // until the shooter is at speed (at most 1.5 s)
+                            move.then(() -> shooter.setVel(-1080));
+                            move.thenWait(() -> Math.abs(shooter.getMotorVelocity() + 1080) <= 10, 1500); // until the shooter is at speed (at most 1.5 s)
                             break;
                     }
                     leaving = true;

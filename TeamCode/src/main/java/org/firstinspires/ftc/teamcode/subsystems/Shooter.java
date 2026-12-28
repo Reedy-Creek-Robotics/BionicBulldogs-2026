@@ -11,9 +11,9 @@ import com.qualcomm.robotcore.util.RobotLog;
 @Configurable
 public class Shooter {
     public DcMotorEx shooterDriveMotor;
-    public static double P = 400;
-    public static double I = 0.1122;
-    public static double D = 0;
+    public static double P = 640;
+    public static double I = 100;
+    public static double D = 100;
     public static double F = 11.2216;
 
     public void initialize(HardwareMap hwMap){
