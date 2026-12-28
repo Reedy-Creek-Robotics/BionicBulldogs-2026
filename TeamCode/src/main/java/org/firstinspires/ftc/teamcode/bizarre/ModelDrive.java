@@ -59,7 +59,7 @@ public final class ModelDrive {
     public static final double STALL_POWER = 0.25, STALL_MOVE = 0.5, STALL_TURN = 0.05;
     public static final int STALL_TICKS = 25, NO_POSE_TICKS = 5;
     public static final double TRAINED_MAX_POWER = 1.0;
-    public static final double ROBOT_HL = 7.875, ROBOT_HW = 6.25, WALL = 1.5, LINE_X = 72.0;
+    public static final double ROBOT_HL = 7.875, ROBOT_HW = 6.625, WALL = 1.5, LINE_X = 72.0;
     static final double[][] HAZARDS = {
             {47.3, 53.5, 52.9, 91.2},
             {90.5, 96.8, 52.9, 91.2},
