@@ -72,7 +72,7 @@ public class BlueUp2Tip extends LinearOpMode {
                         }
                         switch (step) {                           // actions along the move: move.at(fraction, action)
                             case 1:       // 2
-                                move.at(0, () -> shooter.setVel(-1200));    // 0% of the way to 2
+                                move.at(0, () -> shooter.setVel(-1025));    // 0% of the way to 2
                                 break;
                             case 4:       // 5
                                 move.at(0.25, () -> robber.setUP());        // 25% of the way to 5
@@ -84,7 +84,7 @@ public class BlueUp2Tip extends LinearOpMode {
                 } else if (!waiting) {                            // at a point (the start, or a move ended): its actions, then its pause
                     switch (step) {                              // on arrival
                         case -1:      // start
-                            move.then(() -> shooter.setVel(-1150)); // Start
+                            move.then(() -> shooter.setVel(-1075)); // Start
                             move.then(() -> aimFrom.set(() -> poses.of(144 - move.x(), 144 - move.y(), move.headingDeg() + 180)));
                             move.then(() -> robber.setUP());
                             break;
@@ -120,10 +120,6 @@ public class BlueUp2Tip extends LinearOpMode {
                     switch (step) {                              // after the pause
                         case 0:       // 1
                             move.then(() -> gate.close());
-                            break;
-                        case 2:       // 3
-                            move.then(() -> shooter.setVel(-1080));
-                            move.thenWait(() -> Math.abs(shooter.getMotorVelocity() + 1080) <= 10, 1500); // until the shooter is at speed (at most 1.5 s)
                             break;
                     }
                     leaving = true;
