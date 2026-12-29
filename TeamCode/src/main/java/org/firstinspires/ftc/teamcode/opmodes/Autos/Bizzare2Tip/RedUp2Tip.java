@@ -40,7 +40,7 @@ public class RedUp2Tip extends LinearOpMode {
         ShooterGate gate = new ShooterGate();
         gate.init(hardwareMap);                                   // closed; nothing calls gate.updateLoop(), so it stays as set
         Turret turret = new Turret();
-        turret.init(hardwareMap, Turret.Team.RED);                // it has to point to the front now
+        turret.init(hardwareMap, Turret.Team.RED, telemetry);     // it has to point to the front now
         PoseFactory poses = PoseFactory.degrees();
         AtomicReference<Supplier<Pose>> aimFrom = new AtomicReference<>();   // where the turret aims from; null: it is off
         Runnable aimTurret = () -> { if (aimFrom.get() != null) turret.updateTurret(aimFrom.get().get()); };   // to the closest goal, in every loop
