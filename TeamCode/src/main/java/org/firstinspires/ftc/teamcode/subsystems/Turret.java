@@ -8,27 +8,33 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.pedroPathing.FieldPoints;
 
 @Configurable
 public class Turret {
-    DcMotorEx turretEncoder;
+    public DcMotorEx turretEncoder;
 
     public static double K_p = 1;
     public static double acceptableAngleError = 2;
     public static double fullPowerThreshold = 100;
-
     public static double minPowerThreshold = 0.12;
+    public static double servoZeroPower = -0.15;
+    public static double angleFromZeroToForward = 11.6783;
     public double angleGoal = 0;
-    private static final double encoderTicksPerDegree = 0 - ((8192.0 * (110.0 / 28.0)) / 360.0);
+    public static final double encoderTicksPerDegree = 0 - ((8192.0 * (110.0 / 28.0)) / 360.0);
 
     public static int aimSwapThreshold = 2;
     public HiveSides hiveSide = HiveSides.AUDIENCE;
     private Pose[] aimPoses = new Pose[2];
     private CRServo turretServoOne;
     private CRServo turretServoTwo;
+
+    private DigitalChannel turretZero;
 
     public enum HiveSides {
         AUDIENCE,
@@ -40,15 +46,27 @@ public class Turret {
         BLUE
     }
 
-    public void init(HardwareMap hardwareMap, Team team) {
+    public void init(HardwareMap hardwareMap, Team team, Telemetry telemetry) {
         turretServoOne = hardwareMap.get(CRServo.class, "turretServoOne");
         turretServoTwo = hardwareMap.get(CRServo.class, "turretServoTwo");
         turretServoOne.setDirection(CRServo.Direction.REVERSE);
         turretServoTwo.setDirection(CRServo.Direction.REVERSE);
 
         turretEncoder = hardwareMap.get(DcMotorEx.class, "turretEncoder");
-        turretEncoder.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        turretEncoder.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        if (BlackBoard.blackboardWasSet) {
+            turretEncoder.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            turretEncoder.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        } else {
+            turretZero = hardwareMap.get(DigitalChannel.class,"turretZero");
+            turretZero.setMode(DigitalChannel.Mode.INPUT);
+            telemetry.addLine("Turret zeroing");
+            telemetry.update();
+            findZero();
+            telemetry.clear();
+            telemetry.addLine("Turret zeroing done");
+            telemetry.update();
+        }
+
 
         if (team == Team.RED) {
             aimPoses[0] = FieldPoints.HivePositions.redUp;
@@ -57,6 +75,18 @@ public class Turret {
             aimPoses[0] = FieldPoints.HivePositions.blueDown;
             aimPoses[1] = FieldPoints.HivePositions.blueUp;
         }
+    }
+
+    public void findZero() {
+        moveServos(servoZeroPower);
+        while (turretZero.getState()) {}
+        moveServos(0.0);
+        ElapsedTime elapsedTime = new ElapsedTime();
+
+        while (elapsedTime.milliseconds() < 250) {}
+
+        turretEncoder.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        turretEncoder.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
     }
 
     public void updateAimSide(Pose botPose) {
@@ -91,14 +121,14 @@ public class Turret {
         double deltaDeg = desiredAngleDeg - currentAngleDeg;
 
         deltaDeg = ((deltaDeg + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
-        angleGoal = currentAngleDeg + deltaDeg;
+        angleGoal = currentAngleDeg + deltaDeg + angleFromZeroToForward;
 
         // angleGoal = Math.toDegrees(angleGoal);
     }
 
     // Takes degrees from -180 to 180
     public void overwriteAngleGoal(double givenAngleGoal) {
-        angleGoal = givenAngleGoal;
+        angleGoal = givenAngleGoal + angleFromZeroToForward;
     }
 
     public void setAngleGoalBotRelative() {
@@ -158,7 +188,8 @@ public class Turret {
     }
     public double getError(){
         // (where were going as degrees -> angle were going as ticks per degrees) - current angle as ticks
-        return (int) Math.round(angleGoal - (turretEncoder.getCurrentPosition() / encoderTicksPerDegree));
+//        return (int) Math.round(angleGoal - (turretEncoder.getCurrentPosition() / encoderTicksPerDegree));
+        return(angleGoal - getAngle());
     }
     public double getEncoderPos() {
         return turretEncoder.getCurrentPosition();

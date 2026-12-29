@@ -78,7 +78,7 @@ public class IntegratedOpModeWTurret extends OpMode {
         beamBrake.init(hardwareMap);
 
         turret = new Turret();
-        turret.init(hardwareMap, Turret.Team.RED);
+        turret.init(hardwareMap, Turret.Team.RED, telemetry);
 
         flowerStart = true;
 
@@ -110,6 +110,13 @@ public class IntegratedOpModeWTurret extends OpMode {
 
     }
 
+    @Override
+    public void init_loop() {
+        // Loops continuously after INIT until PLAY is pressed
+        telemetry.addData("Turret angle", turret.turretEncoder.getCurrentPosition() / turret.encoderTicksPerDegree);
+    }
+
+    @Override
     public void loop() {
         if(flowerStart){
             flowerRobber.init(hardwareMap);
@@ -175,6 +182,10 @@ public class IntegratedOpModeWTurret extends OpMode {
 
         if(gamepad1.optionsWasPressed()){
             drivetrain.resetPinpoint();
+        }
+
+        if (gamepad1.shareWasPressed()) {
+            turret.findZero();
         }
 
         if(gamepad1.circleWasPressed()){
