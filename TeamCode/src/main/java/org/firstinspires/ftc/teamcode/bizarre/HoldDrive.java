@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.bizarre;
 
 public final class HoldDrive {
-
     public static final double HOLD_P = 0.499;
     public static final double HOLD_D = 0.0403;
     public static final double HOLD_I = 0.849;
@@ -60,7 +59,7 @@ public final class HoldDrive {
         last = now;
         if (dt > 0) loop += 0.1 * (dt - loop);
         double slow = Math.min(1.0, SLOW_LOOP_S / loop), k = firmness * calm * slow * slow, kd = Math.min(k, Math.sqrt(k));
-        double wide = resting ? 1.5 : 1.0;    
+        double wide = resting ? 1.5 : 1.0;
         boolean still = d < wide * REST_IN && turn < wide * REST_RAD && Math.hypot(vx, vy) < wide * REST_SPEED && Math.abs(omega) < wide * REST_YAW;
         double keep = Math.max(0.0, 1.0 - dt / (still ? FORGET_S : BUILD_UP_S));
         bx *= keep;
