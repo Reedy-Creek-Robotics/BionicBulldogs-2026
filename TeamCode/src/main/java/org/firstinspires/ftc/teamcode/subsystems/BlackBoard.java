@@ -1,9 +1,11 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 public class BlackBoard {
+    public static boolean blackboardWasSet = false;
     public static double xPos = 0.0;
     public static double yPos = 0.0;
     public static double botHeading = 0.0;
+    public static double turretAngle = 0.0;
 
     public static boolean isRed = true;
 

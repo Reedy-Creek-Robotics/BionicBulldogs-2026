@@ -32,7 +32,7 @@ public class TurretTest extends OpMode{
         dashboard = FtcDashboard.getInstance();
 
         turret = new Turret();
-        turret.init(hardwareMap, Turret.Team.RED);
+        turret.init(hardwareMap, Turret.Team.RED, telemetry);
 
         poseFactory = PoseFactory.degrees();
 

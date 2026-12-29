@@ -5,6 +5,7 @@ import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
 
@@ -26,7 +27,7 @@ public class ServoTest  extends OpMode{
 //        turretServoOne.setDirection(CRServo.Direction.REVERSE);
         poseFactory = PoseFactory.degrees();
         turret = new Turret();
-        turret.init(hardwareMap, Turret.Team.RED);
+        turret.init(hardwareMap, Turret.Team.RED, telemetry);
         follower = Constants.create(hardwareMap);
         follower.setPose(poseFactory.of(48+6.25, 8, 90));
     }
